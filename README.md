@@ -14,12 +14,9 @@ CSS, JS, vendored htmx and Alpine (CSP build), base templates, icons and server 
 
 <br>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/screenshots/docs-dark.png">
-  <img src=".github/screenshots/docs-light.png" alt="The Tessera documentation site, built with Tessera itself" width="100%">
-</picture>
+<img src=".github/screenshots/hero.png" alt="The Tessera starter app in light and dark themes: device cards, buttons, chips and pills" width="100%">
 
-<sub>The documentation site is built with the kit itself.</sub>
+<sub>The starter app in <code>example/</code>, light and dark.</sub>
 
 </div>
 
