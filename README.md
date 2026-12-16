@@ -1,10 +1,40 @@
-# Tessera
+<div align="center">
+
+# ◯ Tessera
+
+**A small, calm UI kit for Go + htmx + Alpine.**<br>
+CSS, JS, vendored htmx and Alpine (CSP build), base templates, icons and server helpers. Everything is embedded, so it adds no files to deploy and no build step.
 
 [![Go Reference](https://pkg.go.dev/badge/github.com/aufabdulnafea/tessera.svg)](https://pkg.go.dev/github.com/aufabdulnafea/tessera)
 [![CI](https://github.com/aufabdulnafea/tessera/actions/workflows/ci.yml/badge.svg)](https://github.com/aufabdulnafea/tessera/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![No build step](https://img.shields.io/badge/build_step-none-success)
+![htmx 2](https://img.shields.io/badge/htmx-2.0-3366cc)
+![Alpine 3](https://img.shields.io/badge/Alpine.js-3.17-77c1d2)
 
-A small, calm UI kit for Go + htmx + Alpine apps: CSS, JS, vendored htmx and Alpine (CSP build), base templates, icons and server helpers. Everything is embedded, so it adds no files to deploy and no build step.
+<br>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/screenshots/docs-dark.png">
+  <img src=".github/screenshots/docs-light.png" alt="The Tessera documentation site, built with Tessera itself" width="100%">
+</picture>
+
+<sub>The documentation site is built with the kit itself.</sub>
+
+</div>
+
+## Why Tessera
+
+| | |
+|---|---|
+| 📦 **One Go module** | Stylesheet, JS, htmx, Alpine, templates and icons are embedded. `go get` and you're done. No npm, no bundler. |
+| 🌗 **Light and dark** | Both themes from one set of CSS variables, applied before first paint. Change one variable to rebrand. |
+| 📱 **Phone-first** | Dialogs become draggable bottom sheets, the top bar becomes a swipeable tab bar, and layouts stack. |
+| 🔒 **Strict CSP by default** | `tessera.Secure` sets CSP, security headers and CSRF checks. No inline scripts or styles. |
+| ⚡ **htmx-native** | Modals, toasts, polling and redirects all work with plain HTML attributes and a few Go helpers. |
+| 🤖 **Agent-ready** | Ships a skill that teaches Claude Code, Cursor, Codex and others to build with the kit. |
+
+## Quick start
 
 ```sh
 go get github.com/aufabdulnafea/tessera
@@ -16,6 +46,37 @@ Try it from a clone:
 go run ./docs           # documentation site: http://localhost:8080 (ADDR=:9000 to change)
 go run ./example        # a small starter app using the kit
 ```
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src=".github/screenshots/app-light.png" alt="Starter app, light theme"></td>
+    <td width="50%"><img src=".github/screenshots/app-dark.png" alt="Starter app, dark theme"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Tiles, buttons, chips and pills in light mode</sub></td>
+    <td align="center"><sub>The same page in dark mode</sub></td>
+  </tr>
+  <tr>
+    <td><img src=".github/screenshots/login-light.png" alt="Sign-in page"></td>
+    <td><img src=".github/screenshots/lists-light.png" alt="Lists page"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Auth page with password toggle</sub></td>
+    <td align="center"><sub>Rows, lines and activity logs</sub></td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src=".github/screenshots/phone-light.png" alt="Starter app on a phone, light" width="260">
+  &nbsp;&nbsp;
+  <img src=".github/screenshots/phone-dark.png" alt="Forms on a phone, dark, with the bottom tab bar" width="260">
+  <br>
+  <sub>On phones the nav becomes a bottom tab bar and forms stack.</sub>
+</p>
+
+## Documenting a component
 
 The docs site (`docs/`) is built with the kit itself. To document a component, add `examples/<name>.html`; that one file is both the live preview and the code shown under it. Add a `doc/<slug>` template to `docs/pages.html` that uses it with `{{template "example" "<name>"}}`, and list the page in `sections` in `docs/main.go`. The tests fail if an example isn't used on any page.
 
