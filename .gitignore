@@ -1,0 +1,12 @@
+# Binaries and test output
+*.exe
+*.test
+*.out
+/docs/docs
+/example/example
+
+# Editors and OS
+.idea/
+.vscode/
+*.swp
+.DS_Store

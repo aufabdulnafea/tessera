@@ -1,0 +1,529 @@
+{{/* ---------- Getting started ---------- */}}
+
+{{define "doc/introduction"}}
+<p>Tessera is the look of a small, fast, server-rendered app, packed into one Go module: a stylesheet, a little JavaScript, vendored <a href="https://htmx.org">htmx</a> and <a href="https://alpinejs.dev">Alpine</a>, the base page templates, an icon set and the Go helpers the components rely on.</p>
+{{template "example" "tile"}}
+<h2 id="principles">Principles</h2>
+<ul>
+  <li><b>Server first.</b> Pages are Go templates. htmx swaps in fragments; the server answers with HTML, a toast or a redirect.</li>
+  <li><b>No build step.</b> Everything is embedded in the Go binary. There's no npm, no bundler and no Tailwind.</li>
+  <li><b>Strict CSP by default.</b> No inline scripts or styles, which is why Alpine is its CSP build and components live in JavaScript files.</li>
+  <li><b>Native on phones.</b> Dialogs become draggable bottom sheets, the nav becomes a swipeable tab bar, and fields stay clear of the keyboard.</li>
+  <li><b>Light and dark</b> from one set of variables, following the system unless the user picks.</li>
+</ul>
+<h2 id="how">How to read these docs</h2>
+<p>Every example is live. Click <b>Code</b> to see the exact template that rendered it, and copy it into your own templates. <code>{{"{{"}}icon "…"{{"}}"}}</code>, <code>{{"{{"}}template "…"{{"}}"}}</code> and <code>dict</code> come with the kit.</p>
+{{end}}
+
+{{define "doc/installation"}}
+<h2 id="add">Add the module</h2>
+<div class="sh">{{template "copyfield" "go get github.com/aufabdulnafea/tessera"}}</div>
+<p>Working from a local checkout? Point your module at it:</p>
+<div class="sh">{{template "copyfield" "go mod edit -replace github.com/aufabdulnafea/tessera=../tessera"}}</div>
+<h2 id="server">Wire up the server</h2>
+<p>Parse your templates on top of the kit's, mount its static files at <code>/ui/</code> and wrap the mux in <code>tessera.Secure</code>.</p>
+{{template "code" `package main
+
+import (
+	"embed"
+	"html/template"
+	"net/http"
+
+	"github.com/aufabdulnafea/tessera"
+)
+
+//go:embed *.html
+var pages embed.FS
+
+type page struct{ Title, Error, Flash string }
+
+func main() {
+	t := template.Must(tessera.Templates(nil).ParseFS(pages, "*.html"))
+
+	mux := http.NewServeMux()
+	mux.Handle("GET /ui/", tessera.Static())
+	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
+		tessera.Render(w, t, http.StatusOK, "home", page{Title: "Home"})
+	})
+	http.ListenAndServe(":8080", tessera.Secure(mux))
+}`}}
+<h2 id="page">Write a page</h2>
+{{template "code" `{{define "appname"}}MyApp{{end}}
+{{define "navlinks"}}
+  {{template "navlink" (dict "Href" "/" "Icon" "home" "Label" "Home" "On" (eq .Title "Home"))}}
+{{end}}
+
+{{define "home"}}{{template "head" .}}{{template "topbar" .}}
+<main class="wrap">
+  <div class="pagehead"><div><h1>Home</h1><p class="muted">Hello from Tessera.</p></div></div>
+  <section class="card pad">…</section>
+</main>
+{{template "foot" .}}{{end}}`}}
+<div class="callout">{{icon "code"}}<div>A complete starter app lives in <code>example/</code>. Run it with <code>go run ./example</code>.</div></div>
+{{end}}
+
+{{define "doc/theming"}}
+<p>Every colour is a CSS variable set with <code>light-dark()</code>, so one declaration covers both themes. Override any of them in your own stylesheet, loaded through the <code>headextra</code> slot.</p>
+{{template "code" `/* static/app.css */
+:root{
+  --accent:light-dark(#0b7a5c,#4fd1a5);
+  --r:10px;
+}`}}
+{{template "code" `{{define "headextra"}}<link rel="stylesheet" href="/static/app.css">{{end}}`}}
+<h2 id="variables">Variables</h2>
+<div class="props"><table>
+  <thead><tr><th>Variable</th><th>Used for</th></tr></thead>
+  <tbody>
+    <tr><td><code>--bg</code></td><td>Page background</td></tr>
+    <tr><td><code>--card</code> <code>--card-solid</code></td><td>Cards, menus and dialogs</td></tr>
+    <tr><td><code>--fg</code> <code>--muted</code></td><td>Text, secondary text. Primary buttons are filled with <code>--fg</code></td></tr>
+    <tr><td><code>--on-fg</code></td><td>Text on a primary button</td></tr>
+    <tr><td><code>--line</code> <code>--line2</code></td><td>Hairlines and stronger borders</td></tr>
+    <tr><td><code>--field</code> <code>--hover</code></td><td>Inputs, hover tint</td></tr>
+    <tr><td><code>--accent</code></td><td>Focus rings, links, the logo, the active tab on phones</td></tr>
+    <tr><td><code>--ok</code> <code>--warn</code> <code>--fail</code> <code>--off</code></td><td>Status colours for chips, pills, toasts and messages</td></tr>
+    <tr><td><code>--r</code> <code>--shadow</code></td><td>Card radius and shadow</td></tr>
+  </tbody>
+</table></div>
+<h2 id="mode">Light, dark, system</h2>
+<p>The page follows the OS until the user picks a theme in the <a href="/docs/theme">theme menu</a>. The choice sets <code>data-theme</code> on <code>&lt;html&gt;</code> before first paint, so there's no flash.</p>
+{{end}}
+
+{{define "doc/templates"}}
+<p><code>tessera.Templates()</code> returns the kit's templates. Parse yours on top: a template with the same name replaces the kit's default.</p>
+<h2 id="shell">Page shell</h2>
+<div class="props"><table>
+  <thead><tr><th>Template</th><th>What it renders</th></tr></thead>
+  <tbody>
+    <tr><td><code>head</code></td><td><code>&lt;!doctype&gt;</code> to <code>&lt;body&gt;</code>: meta tags, the kit's CSS and JS, the theme script. Needs <code>.Title</code>.</td></tr>
+    <tr><td><code>foot</code></td><td>The htmx modal (<code>#modal</code>, <code>#modal-body</code>), the toast stack, <code>&lt;/body&gt;&lt;/html&gt;</code>.</td></tr>
+    <tr><td><code>topbar</code></td><td>The <a href="/docs/topbar">top bar</a> with brand, links and tools.</td></tr>
+    <tr><td><code>authbrand</code></td><td>The theme menu and big logo for an <a href="/docs/auth">auth page</a>.</td></tr>
+  </tbody>
+</table></div>
+<h2 id="slots">Slots</h2>
+<div class="props"><table>
+  <thead><tr><th>Slot</th><th>Default</th><th>Purpose</th></tr></thead>
+  <tbody>
+    <tr><td><code>appname</code></td><td>App</td><td>Plain-text name for the tab title</td></tr>
+    <tr><td><code>brandname</code></td><td>appname</td><td>Name beside the logo; HTML allowed, e.g. <code>My&lt;b&gt;App&lt;/b&gt;</code></td></tr>
+    <tr><td><code>logo</code></td><td>a ring</td><td>An <code>&lt;svg class="logo"&gt;</code>, coloured with <code>--accent</code></td></tr>
+    <tr><td><code>headextra</code></td><td>empty</td><td>Your manifest, icons, CSS and JS. Loads before Alpine, so <code>Alpine.data</code> registrations work</td></tr>
+    <tr><td><code>navlinks</code></td><td>empty</td><td>Top bar links, usually <code>navlink</code> calls</td></tr>
+    <tr><td><code>navtools</code></td><td>empty</td><td>Buttons after the theme menu, e.g. log out</td></tr>
+  </tbody>
+</table></div>
+<h2 id="helpers">Helper templates</h2>
+<div class="props"><table>
+  <thead><tr><th>Template</th><th>Argument</th></tr></thead>
+  <tbody>
+    <tr><td><code>navlink</code></td><td><code>dict "Href" "Icon" "Label" "On"</code></td></tr>
+    <tr><td><code>modalhead</code></td><td><code>dict "Title" "Sub" "ID"</code></td></tr>
+    <tr><td><code>password</code></td><td><code>dict "Name" "Auto" "Required"</code></td></tr>
+    <tr><td><code>copyfield</code></td><td>the text</td></tr>
+    <tr><td><code>msgs</code></td><td>a value with <code>.Error</code> and <code>.Flash</code></td></tr>
+    <tr><td><code>thememenu</code></td><td>none</td></tr>
+    <tr><td><code>usermenu</code></td><td><code>dict "Name" "Sub" "Logout"</code>; items from <code>usermenuitems</code></td></tr>
+    <tr><td><code>pagination</code></td><td><code>dict "Page" "Total" "URL"</code></td></tr>
+  </tbody>
+</table></div>
+<h2 id="funcs">Template functions</h2>
+<div class="props"><table>
+  <thead><tr><th>Function</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><code>icon</code></td><td><code>{{"{{"}}icon "edit"{{"}}"}}</code>, <code>{{"{{"}}icon "check" "tick"{{"}}"}}</code> for extra classes</td></tr>
+    <tr><td><code>dict</code></td><td><code>(dict "Title" "Edit" "Sub" .Name)</code></td></tr>
+    <tr><td><code>ago</code></td><td><code>{{"{{"}}ago .Seen{{"}}"}}</code>: "just now", "5m ago", "Jan 2"</td></tr>
+    <tr><td><code>when</code></td><td><code>{{"{{"}}when .Next{{"}}"}}</code>: "today 07:30", "Mon 07:30"</td></tr>
+    <tr><td><code>initials</code> <code>hue</code></td><td>For <a href="/docs/avatar">avatars</a></td></tr>
+    <tr><td><code>pages</code> <code>add</code></td><td>For <a href="/docs/pagination">pagination</a>; <code>{{"{{"}}add .Page 1{{"}}"}}</code></td></tr>
+  </tbody>
+</table></div>
+{{end}}
+
+{{define "doc/htmx"}}
+<p>The kit configures htmx to leave the page alone on a <code>204</code> response and to swap everything else, error pages included. Server handlers answer in one of four ways.</p>
+<h2 id="modal">Open a modal</h2>
+<p>Any element with <code>hx-target="#modal-body"</code> loads a fragment into the modal, which opens on swap. To show a validation error, re-render the form. To close the modal, answer with a toast that fires <code>saved</code>.</p>
+{{template "example" "dialog-htmx"}}
+{{template "code" `func save(w http.ResponseWriter, r *http.Request) {
+	if r.FormValue("name") == "" {
+		tessera.Render(w, t, 200, "form", page{Error: "Give it a name."}) // stays open
+		return
+	}
+	tessera.Toast(w, "Added.", true, "saved", "refresh") // closes the modal, fires "refresh"
+}`}}
+<h2 id="toast">Toast and events</h2>
+<p><code>tessera.Toast</code> sends <code>204</code> with an <code>HX-Trigger</code> header. Extra event names fire on <code>&lt;body&gt;</code>, so other parts of the page can listen with <code>hx-trigger="refresh from:body"</code>.</p>
+<h2 id="poll">Polling</h2>
+<p>Add <code>data-poll</code> to a polling element. It sends the version it shows, and <code>tessera.Unchanged</code> answers <code>204</code> while nothing has changed. It also skips polls while the tab is hidden, or while a menu inside it is open (<code>x-bind:data-armed="open"</code>), so a refresh never closes it under the user.</p>
+{{template "example" "poll"}}
+{{template "code" `mux.HandleFunc("GET /devices", func(w http.ResponseWriter, r *http.Request) {
+	if tessera.Unchanged(w, r, store.Version()) {
+		return
+	}
+	tessera.Render(w, t, 200, "grid", data)
+})`}}
+<h2 id="redirect">Redirect</h2>
+<p><code>tessera.Redirect</code> sends <code>HX-Redirect</code> to htmx requests and a <code>303</code> to plain ones. Use it when a session expires mid-request.</p>
+<h2 id="attrs">Attributes</h2>
+<div class="props"><table>
+  <thead><tr><th>Attribute</th><th>Effect</th></tr></thead>
+  <tbody>
+    <tr><td><code>data-dialog="id"</code></td><td>Clicking opens the dialog with that id</td></tr>
+    <tr><td><code>data-close</code></td><td>Clicking closes the enclosing dialog, with its exit animation</td></tr>
+    <tr><td><code>data-open</code> on a dialog</td><td>Opens on page load: a server-rendered popup</td></tr>
+    <tr><td><code>data-lock</code> on a dialog</td><td>Escape, the backdrop and dragging don't close it</td></tr>
+    <tr><td><code>data-back="/url"</code> on a dialog</td><td>Navigates there when it closes</td></tr>
+    <tr><td><code>data-poll</code></td><td>Versioned polling, see above</td></tr>
+    <tr><td><code>data-rise</code> on a swap target</td><td>Swapped-in content rises in</td></tr>
+  </tbody>
+</table></div>
+{{end}}
+
+{{define "doc/go"}}
+<div class="props"><table>
+  <thead><tr><th>Name</th><th>Description</th></tr></thead>
+  <tbody>
+    <tr><td><code>Templates(extra FuncMap) *Template</code></td><td>The kit's templates, parsed with <code>Funcs()</code> plus yours</td></tr>
+    <tr><td><code>Funcs() FuncMap</code></td><td><code>icon dict ago when initials hue pages add assetv themejs</code></td></tr>
+    <tr><td><code>Static() http.Handler</code></td><td>The kit's CSS and JS. Mount at <code>GET /ui/</code>; versioned URLs are cached for a year</td></tr>
+    <tr><td><code>Secure(h) http.Handler</code></td><td>CSP, nosniff, referrer and opener policy, and cross-origin POST protection</td></tr>
+    <tr><td><code>Render(w, t, code, name, data)</code></td><td>Executes a template as uncached HTML</td></tr>
+    <tr><td><code>Toast(w, msg, ok, events...)</code></td><td>204 with a toast and extra events</td></tr>
+    <tr><td><code>Unchanged(w, r, version) bool</code></td><td>For <code>data-poll</code>: true when it already answered 204</td></tr>
+    <tr><td><code>Redirect(w, r, url)</code></td><td>htmx-aware redirect</td></tr>
+    <tr><td><code>Icon(name, class...)</code> · <code>Icons</code></td><td>Render an icon; the map to add your own to</td></tr>
+    <tr><td><code>Pages(cur, total) []int</code></td><td>Page numbers for a pagination bar, <code>0</code> for a gap</td></tr>
+    <tr><td><code>Ago</code> <code>When</code> <code>Initials</code> <code>Hue</code></td><td>The formatting helpers behind the template functions</td></tr>
+    <tr><td><code>CSP</code> · <code>ThemeJS</code> · <code>Version</code></td><td>The policy string (extend it before serving), the inline theme script, the asset hash</td></tr>
+  </tbody>
+</table></div>
+<h2 id="csp">Extending the CSP</h2>
+{{template "code" `func main() {
+	tessera.CSP += "; img-src 'self' data: https://avatars.example.com"
+	…
+}`}}
+{{end}}
+
+{{define "doc/typography"}}
+<p><code>.prose</code> styles long text you don't control line by line: help pages, posts, rendered markdown. It caps the line length and spaces blocks evenly.</p>
+{{template "example" "prose"}}
+<p><code>&lt;kbd&gt;</code> draws a key, <code>&lt;code&gt;</code> inline code, and <code>&lt;hr&gt;</code> a hairline anywhere in the kit.</p>
+{{end}}
+
+{{define "doc/icons"}}
+<p>24×24 stroke icons drawn in <code>currentColor</code>. Render one with <code>{{"{{"}}icon "name"{{"}}"}}</code>. Add your own at startup with <code>tessera.Icons["name"] = `&lt;path d="…"/&gt;`</code>. An unknown name fails the render, so typos show up the first time the page opens.</p>
+<p>{{len .Icons}} icons. Click one to copy its <code>{{"{{"}}icon "…"{{"}}"}}</code> call.</p>
+<label class="iconfield">{{icon "search"}}<input type="search" id="iconfilter" placeholder="Filter icons…" aria-label="Filter icons"></label>
+<div class="icons">{{range .Icons}}<button type="button" data-icon="{{.}}" title="Copy {{"{{"}}icon &#34;{{.}}&#34;{{"}}"}}">{{icon .}}<span>{{.}}</span></button>{{end}}</div>
+<p class="muted" id="iconnone" hidden>No icon matches.</p>
+{{end}}
+
+{{define "doc/ai"}}
+<p>The repo ships an agent skill at <code>skills/tessera/SKILL.md</code>: the setup, the CSP rules, the htmx patterns, the classes and the Go API on one page. An agent that reads it writes markup that matches these docs instead of guessing.</p>
+<h2 id="any">Any agent</h2>
+<p>The <a href="https://github.com/vercel-labs/skills">skills</a> CLI installs it for Claude Code, Cursor, Codex, Copilot, Gemini CLI and others. Run it in your app's folder and pick your agent.</p>
+<div class="sh">{{template "copyfield" "npx skills add aufabdulnafea/tessera"}}</div>
+<h2 id="claude">Claude Code by hand</h2>
+<p>Put the file in your project's skills folder. Claude loads it whenever you work on tessera pages.</p>
+<div class="sh">{{template "copyfield" "mkdir -p .claude/skills/tessera && curl -fsSL https://raw.githubusercontent.com/aufabdulnafea/tessera/main/skills/tessera/SKILL.md -o .claude/skills/tessera/SKILL.md"}}</div>
+<p>Use <code>~/.claude/skills/tessera/</code> instead to have it in every project.</p>
+<h2 id="other">Agents without skills</h2>
+<p>Save the file anywhere in your project and point the agent's instructions file at it, for example in <code>AGENTS.md</code>, <code>CLAUDE.md</code> or <code>.cursor/rules</code>:</p>
+{{template "code" `Before writing any UI, read skills/tessera/SKILL.md and follow it.`}}
+<h2 id="use">What it covers</h2>
+<ul>
+  <li>Wiring the server: <code>Templates</code>, <code>Static</code>, <code>Secure</code>, <code>Render</code>.</li>
+  <li>The CSP rules: no inline scripts or styles, Alpine only through <code>Alpine.data</code>.</li>
+  <li>Modals, toasts, polling and redirects, and which helper answers each.</li>
+  <li>Every component's classes, and where to find the exact markup when in doubt.</li>
+</ul>
+<div class="callout">{{icon "code"}}<div>When you add a component, add it to <code>skills/tessera/SKILL.md</code> too, so agents learn about it.</div></div>
+{{end}}
+
+{{/* ---------- Components ---------- */}}
+
+{{define "doc/accordion"}}
+{{template "example" "accordion"}}
+<p>Native <code>&lt;details&gt;</code> elements in a <code>.acc</code> box. Give them the same <code>name</code> and opening one closes the others; leave it out to let several stay open.</p>
+{{end}}
+
+{{define "doc/alert"}}
+{{template "example" "alert"}}
+<p>A <code>.msg</code> with an icon first gets a title and body. The colour comes from <code>.info</code>, <code>.ok</code>, <code>.warn</code> or <code>.error</code>. Use <code>role="alert"</code> for problems and <code>role="status"</code> for the rest. For a one-line message, see <a href="/docs/form#messages">form messages</a>.</p>
+{{end}}
+
+{{define "doc/auth"}}
+{{template "example" "auth-page"}}
+<p><code>&lt;main class="auth"&gt;</code> centres a narrow column on a soft accent glow. <code>authbrand</code> puts the theme menu in the corner and the logo on top. While an auth form submits, its primary button shows a spinner and further submits are ignored.</p>
+{{end}}
+
+{{define "doc/avatar"}}
+{{template "example" "avatar"}}
+<h2 id="usage">Usage</h2>
+<p><code>initials</code> takes up to two letters from parts split on <code>. _ - @</code> and spaces. <code>hue</code> maps a name to one of eight colours, <code>.av-0</code> to <code>.av-7</code>, the same one every time. Add <code>.lg</code> for a page header.</p>
+<h2 id="group">Group and sizes</h2>
+<p><code>.avatars</code> overlaps a few avatars, for "who's here". <code>.sm</code> fits a table row.</p>
+{{template "example" "avatar-group"}}
+{{end}}
+
+{{define "doc/badge"}}
+<h2 id="chip">Chip</h2>
+{{template "example" "chips"}}
+<h2 id="pill">Status pill</h2>
+<p>The dot and tint come from the state class: <code>.ok</code>, <code>.warn</code> or <code>.fail</code>, grey without one. <code>.live</code> pulses the dot; <code>.blink</code> blinks it for in-between states.</p>
+{{template "example" "pills"}}
+{{end}}
+
+{{define "doc/breadcrumbs"}}
+{{template "example" "breadcrumbs"}}
+<p>An ordered list in a <code>nav.crumbs</code>. Mark the last item with <code>aria-current="page"</code> and leave it unlinked.</p>
+{{end}}
+
+{{define "doc/button"}}
+{{template "example" "button-variants"}}
+<h2 id="usage">Usage</h2>
+<p>Add <code>.btn</code> to a <code>&lt;button&gt;</code> or <code>&lt;a&gt;</code>, plus at most one variant.</p>
+<h2 id="sizes">Sizes and states</h2>
+{{template "example" "button-sizes"}}
+<h2 id="icon">With an icon</h2>
+<p>Wrap the text in <code>.lbl</code>: on phones it collapses to an icon-only button, and the label stays for screen readers.</p>
+{{template "example" "button-icon"}}
+<h2 id="block">Full width</h2>
+{{template "example" "button-block"}}
+<h2 id="api">Classes</h2>
+<div class="props"><table>
+  <thead><tr><th>Class</th><th>Effect</th></tr></thead>
+  <tbody>
+    <tr><td><code>.primary</code></td><td>Filled with the text colour: the one main action</td></tr>
+    <tr><td><code>.ghost</code></td><td>Transparent with a hairline</td></tr>
+    <tr><td><code>.danger</code> · <code>.danger-text</code></td><td>Filled red · red text only</td></tr>
+    <tr><td><code>.sm</code> · <code>.icon</code> · <code>.block</code></td><td>30px tall · square · full width</td></tr>
+    <tr><td><code>.end</code></td><td>Pushed to the right in a flex row</td></tr>
+  </tbody>
+</table></div>
+<p>While an htmx request runs, a button shows a spinner in place of its icon. See <a href="/docs/spinner">Spinner</a>.</p>
+{{end}}
+
+{{define "doc/card"}}
+{{template "example" "card"}}
+<h2 id="section">Section card</h2>
+<p><code>.acard</code>: an icon header, with the body below a hairline.</p>
+{{template "example" "card-section"}}
+<h2 id="empty">Empty state</h2>
+{{template "example" "empty"}}
+{{end}}
+
+{{define "doc/confirm"}}
+{{template "example" "confirm"}}
+<p>The Alpine <code>confirm</code> component holds one boolean, <code>open</code>. It has <code>toggle()</code>, <code>close()</code> and <code>esc()</code>, and focuses the first menu item when it opens. The same component drives the <a href="/docs/dropdown">dropdown menu</a>.</p>
+{{end}}
+
+{{define "doc/copy"}}
+{{template "example" "copy"}}
+<h2 id="shell">Shell command</h2>
+<p>Wrap it in <code>.sh</code> to show a <code>$</code> prompt that is not copied.</p>
+{{template "example" "copy-shell"}}
+<p>On plain-http pages, such as a LAN address, the clipboard API doesn't exist, so the copy goes through a hidden textarea. If that fails too, the text is selected and the button says <i>Press Ctrl+C</i>. To copy text from anywhere inside a component, put <code>x-data="copy"</code> on it and <code>x-ref="src"</code> on the source.</p>
+{{end}}
+
+{{define "doc/dialog"}}
+<h2 id="htmx">Loaded with htmx</h2>
+{{template "example" "dialog-htmx"}}
+<p>The <code>foot</code> template has one shared <code>&lt;dialog id="modal"&gt;</code>. Target <code>#modal-body</code> and it opens. See <a href="/docs/htmx">htmx patterns</a> for closing it from the server.</p>
+<h2 id="static">On the page</h2>
+{{template "example" "dialog-static"}}
+<h2 id="behaviour">Behaviour</h2>
+<ul>
+  <li>The header (<code>.modalhead</code>) and footer (<code>.modalfoot</code>, or a last <code>.actions</code>) stick; the middle scrolls.</li>
+  <li>It closes on Escape, a click on the backdrop, or <code>data-close</code>, with an exit animation.</li>
+  <li>Phones: it slides up as a bottom sheet with a grab handle. Drag it down to dismiss. It rides above the on-screen keyboard.</li>
+  <li><code>.sheet</code> is the narrow width, for short forms.</li>
+</ul>
+<h2 id="drawer">Drawer</h2>
+{{template "example" "drawer"}}
+<p>Add <code>.drawer</code> to a dialog to make it a full-height panel on the right, for filters or details. It opens, closes and behaves like any other dialog, and its last <code>.actions</code> stays at the bottom.</p>
+{{end}}
+
+{{define "doc/disclosure"}}
+{{template "example" "more"}}
+<p>A native <code>&lt;details class="more"&gt;</code>: no JavaScript, keyboard accessible, with a rotating chevron.</p>
+{{end}}
+
+{{define "doc/dropdown"}}
+{{template "example" "dropdown"}}
+<p>Arrow keys move through the items, wrapping at the ends, and Escape closes the menu and returns focus. Add <code>.up</code> to <code>.menulist</code> to open it upward when the button sits at the bottom of a card. Items with <code>.danger</code> are red. For a choice, give items <code>role="menuitemradio"</code> and a <code>{{"{{"}}icon "check" "tick"{{"}}"}}</code>: the tick shows on the one with <code>aria-checked="true"</code>.</p>
+<h2 id="user">User menu</h2>
+<p><code>{{"{{"}}template "usermenu" (dict "Name" .User "Sub" .Email "Logout" "/logout"){{"}}"}}</code> draws the signed-in user's avatar; it opens their name, your items and a Log out button that POSTs to <code>Logout</code>. Put it in <code>navtools</code>, and add items by overriding <code>usermenuitems</code>.</p>
+{{template "example" "user-menu"}}
+<p>For a menu that needs no Alpine, use <code>&lt;details class="menu"&gt;</code> with a <code>.menulist</code> inside, as the <a href="/docs/theme">theme menu</a> does.</p>
+{{end}}
+
+{{define "doc/form"}}
+{{template "example" "form"}}
+<h2 id="anatomy">Anatomy</h2>
+<ul>
+  <li>A <code>&lt;label&gt;</code> wraps its text and its field: no <code>for</code>/<code>id</code> pairs needed.</li>
+  <li><code>.opt</code> marks an optional field; <code>.hint</code> adds help text.</li>
+  <li><code>.cols</code> gives two columns that stack on phones.</li>
+  <li><code>.check</code> lays a checkbox out on one row.</li>
+  <li><code>input.otp</code> is the large, spaced field for one-time codes. <code>.mono</code> suits addresses and keys.</li>
+</ul>
+<h2 id="fieldset">Groups</h2>
+{{template "example" "form-fieldset"}}
+<h2 id="messages">Messages</h2>
+{{template "example" "form-messages"}}
+<h2 id="inline">Field with a button</h2>
+{{template "example" "form-inline"}}
+<h2 id="states">Invalid and disabled</h2>
+<p>A field turns red when the browser finds it invalid after the user has touched it, or when the server sets <code>aria-invalid="true"</code>. Put the reason in a <code>.hint.err</code> and link it with <code>aria-describedby</code>.</p>
+{{template "example" "form-states"}}
+<h2 id="more">Other inputs</h2>
+<p>Search, date, time, range and file inputs are styled to match. <code>.iconfield</code> puts an icon at the start of a field.</p>
+{{template "example" "form-more"}}
+{{end}}
+
+{{define "doc/layout"}}
+{{template "example" "layout"}}
+<ul>
+  <li><code>.wrap</code> centres the page at 1120px with side padding; put it on <code>&lt;main&gt;</code>.</li>
+  <li><code>.pagehead</code>: the title and description on the left, actions on the right. On phones the description hides.</li>
+  <li><code>.stack</code> spaces children vertically; <code>.row</code> lines them up horizontally and wraps. <code>.row.center</code> and <code>.row.end</code> align them.</li>
+  <li><code>.grow</code> makes one child of a row take the leftover width.</li>
+  <li><code>.cols</code> is two equal columns that become one on phones; <code>.span</code> makes a child fill the row.</li>
+  <li>For other layouts see <code>.grid</code> in <a href="/docs/tile">Tile</a>, <code>.split</code> in <a href="/docs/settings">Settings section</a> and <code>.withside</code> in <a href="/docs/sidenav">Side menu</a>.</li>
+</ul>
+<p><code>.sr</code> hides text visually but keeps it for screen readers, for an icon-only control's label.</p>
+{{end}}
+
+{{define "doc/lists"}}
+<h2 id="rows">Rows</h2>
+<p>A bordered list for people, devices or tokens, with an optional add button at the end.</p>
+{{template "example" "rows"}}
+<h2 id="lines">Lines</h2>
+{{template "example" "lines"}}
+<h2 id="log">Activity log</h2>
+<p>A green dot, or a red one for <code>li.fail</code>.</p>
+{{template "example" "log"}}
+<h2 id="kv">Description list</h2>
+<p>Labels and values in two columns; on phones, each value goes under its label.</p>
+{{template "example" "kv"}}
+<h2 id="codes">Codes</h2>
+<p>Recovery codes or keys in two monospace columns.</p>
+{{template "example" "codes"}}
+{{end}}
+
+{{define "doc/pagination"}}
+{{template "example" "pagination"}}
+{{template "code" `{{template "pagination" (dict "Page" .Page "Total" .Pages "URL" "?page=")}}`}}
+<p>The template links the first and last page, the ones next to the current page, and puts gaps in between. It renders nothing when there's only one page. The page number is added to the end of <code>URL</code>. <code>tessera.Pages(cur, total)</code> gives the same list in Go, with <code>0</code> for each gap.</p>
+{{end}}
+
+{{define "doc/password"}}
+{{template "example" "password"}}
+<p>The <code>password</code> template renders the field and its eye button. The <code>reveal</code> Alpine component switches the input type and the button's label.</p>
+{{end}}
+
+{{define "doc/progress"}}
+<h2 id="bar">Progress bar</h2>
+{{template "example" "progress"}}
+<p>A native <code>&lt;progress&gt;</code>. Without a <code>value</code> it runs indeterminate. The text inside is what screen readers and old browsers get.</p>
+<h2 id="skeleton">Skeleton</h2>
+{{template "example" "skeleton"}}
+<p><code>.skel</code> blocks shimmer in place of content that's still loading, such as a fragment htmx fetches with <code>hx-trigger="load"</code>. Size them with <code>.title</code>, <code>.short</code> or <code>.circle</code>, and mark the container <code>aria-busy="true"</code>.</p>
+{{end}}
+
+{{define "doc/segmented"}}
+{{template "example" "segmented"}}
+<p>Real radio buttons, so it posts like any form and works with the keyboard. Add <code>.three</code> to <code>.segs</code> for three options.</p>
+{{end}}
+
+{{define "doc/scroll"}}
+{{template "example" "scroll-area"}}
+<p>Add <code>.scroll</code> to any box to cap its height at 320px and scroll the rest; <code>.sm</code> makes it 200px and <code>.lg</code> 480px, or set <code>max-height</code> in your own CSS. The top and bottom edges fade only while there is more to scroll that way, in browsers with scroll-driven animations. The scroll stays inside the box instead of carrying on to the page.</p>
+<p>Every scrollbar in the kit is thin and drawn in the palette, so you don't need this class just for nicer scrollbars. Give a scroll area <code>tabindex="0"</code>, <code>role="region"</code> and an <code>aria-label</code> so keyboard users can scroll it too.</p>
+{{end}}
+
+{{define "doc/settings"}}
+{{template "example" "settings"}}
+<p><code>.split</code> puts a <code>.sechead</code> beside its controls, and stacks them below 760px. <code>.span</code> makes a child cover both columns.</p>
+{{end}}
+
+{{define "doc/sidenav"}}
+{{template "example" "sidenav"}}
+<p><code>.withside</code> puts a 200px <code>.sidenav</code> beside the content, and the menu sticks while the page scrolls. Below 760px it becomes a row above the content that scrolls sideways. <code>h4</code> starts a group, and <code>aria-current</code> marks the page.</p>
+{{end}}
+
+{{define "doc/spinner"}}
+<h2 id="button">Button</h2>
+<p>htmx adds <code>.htmx-request</code> while a request runs, and the button then shows a spinner in place of its icon. Add <code>hx-disabled-elt="this"</code> to block double clicks. Use <code>.spin</code> to show a spinner yourself.</p>
+{{template "example" "spinner-button"}}
+<h2 id="swap">Swapping copy</h2>
+<p><code>.swap</code> stacks an <code>.idle</code> and a <code>.busy</code> text in one grid cell, so nothing jumps when they swap. It follows the nearest <code>.htmx-request</code>, which you set with <code>hx-indicator</code>.</p>
+{{template "example" "spinner-swap"}}
+{{end}}
+
+{{define "doc/stats"}}
+{{template "example" "stats"}}
+<p>A <code>.stats</code> grid fits as many 180px cards as there's room for. <code>.delta.up</code> is green and <code>.delta.down</code> red; flip them when a rise is bad news.</p>
+{{end}}
+
+{{define "doc/steps"}}
+{{template "example" "steps"}}
+{{end}}
+
+{{define "doc/switch"}}
+{{template "example" "switch"}}
+<p>A checkbox with <code>.switch</code> and <code>role="switch"</code>. It posts like a checkbox, and screen readers announce it as a switch. Use it when the change takes effect at once; use a plain checkbox inside a form that has a Save button.</p>
+{{end}}
+
+{{define "doc/tabs"}}
+{{template "example" "tabs"}}
+<p>The <code>tabs</code> Alpine component holds the current tab, starting at <code>data-tab</code>. Tabs call <code>show('name')</code>, and panels use <code>x-show="is('name')"</code>; add <code>x-cloak</code> to the hidden ones. The left and right arrow keys move between tabs.</p>
+<h2 id="links">Tabs as links</h2>
+<p>For tabs that are separate pages, use links in the <code>.tabs</code> row and mark the current one with <code>aria-current="page"</code>. No Alpine needed.</p>
+{{template "code" `<nav class="tabs" aria-label="Device">
+  <a href="/devices/4" aria-current="page">Overview</a>
+  <a href="/devices/4/activity">Activity</a>
+</nav>`}}
+{{end}}
+
+{{define "doc/table"}}
+{{template "example" "table"}}
+<p>Put it in a <code>.card.list</code>, which scrolls sideways when the table is wider than the screen. Rows tint on hover, on devices that can hover. <code>td.end</code> right-aligns actions.</p>
+{{end}}
+
+{{define "doc/theme"}}
+{{template "example" "theme-menu"}}
+<p>The choice is saved in <code>localStorage</code>. A tiny inline script, allowed by its CSP hash, applies it before first paint. It also updates the <code>theme-color</code> meta tags, so a phone's status bar matches.</p>
+{{end}}
+
+{{define "doc/tile"}}
+{{template "example" "tile"}}
+<h2 id="anatomy">Anatomy</h2>
+<ul>
+  <li><code>header</code>: an <code>.ibox</code> icon, the title and a subtitle, and a <a href="/docs/badge">status pill</a>.</li>
+  <li><code>dl</code>: facts in one inset panel, as equal columns. Use <code>dl.facts</code> for the same panel outside a tile.</li>
+  <li><code>.tags</code>: chips.</li>
+  <li><code>footer</code>: a wide <code>.main</code> action with small buttons beside it. A footer with no children is hidden.</li>
+</ul>
+<p>Put tiles in a <code>.grid</code>: as many 320px columns as fit, one column on phones.</p>
+{{end}}
+
+{{define "doc/toast"}}
+{{template "example" "toast"}}
+{{template "code" `tessera.Toast(w, "Saved Build server.", true)  // green
+tessera.Toast(w, err.Error(), false)          // red, stays 7 seconds`}}
+<p>Toasts stack at the bottom right, or above the tab bar on phones. They hide after 3.5 seconds, or 7 for errors, and a click dismisses them. They are announced to screen readers.</p>
+{{end}}
+
+{{define "doc/tooltip"}}
+{{template "example" "tooltip"}}
+<p>Put the text in <code>data-tip</code>. It shows after a short pause on hover, and at once on keyboard focus. Add <code>.tip-down</code> to show it below. Screen readers don't read tooltips and touch screens can't hover, so give icon buttons an <code>aria-label</code> as well.</p>
+{{end}}
+
+{{define "doc/topbar"}}
+{{template "example" "topbar-page"}}
+<p>Define <code>navlinks</code> with one <code>navlink</code> per page. Its <code>On</code> marks the current page. Below 640px the links become a bottom tab bar: tabs slide like a native pager, and a sideways swipe on the page moves to the next tab.</p>
+{{end}}

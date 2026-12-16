@@ -1,0 +1,11 @@
+<form class="stack">
+  <div class="cols">
+    <label>Name <input name="name" placeholder="Gaming PC" required></label>
+    <label><span>Port <span class="opt">optional</span></span><input name="port" type="number" value="22"></label>
+    <label>Kind <select name="kind"><option>Server</option><option>Desktop</option></select></label>
+    <label>MAC address <input name="mac" class="mono" placeholder="3c:7c:3f:12:ab:cd"></label>
+  </div>
+  <label>Notes <textarea name="notes"></textarea><span class="hint">Shown on the device's card.</span></label>
+  <label class="check"><input type="checkbox" name="wake" value="1"> Wake on schedule</label>
+  <div class="actions"><button type="button" class="btn ghost">Cancel</button><button class="btn primary">Save</button></div>
+</form>

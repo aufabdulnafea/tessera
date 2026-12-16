@@ -1,0 +1,98 @@
+{{/*
+  Tessera components. Your app parses its own templates on top of these (see tessera.Templates) and may redefine:
+    "appname"   the app's name as plain text, for the tab title:  {{define "appname"}}MyApp{{end}}
+    "brandname" the name beside the logo, HTML allowed (default: appname):  {{define "brandname"}}My<b>App</b>{{end}}
+    "logo"      the brand mark (an <svg class="logo">)
+    "headextra" more <head> tags: your manifest, icons, CSS and JS. Your JS must load before Alpine (defer keeps order)
+    "navlinks"  the top bar's links: {{template "navlink" (dict "Href" "/" "Icon" "home" "Label" "Home" "On" (eq .Title "Home"))}}
+    "navtools"  buttons beside the theme menu, e.g. a log-out form
+  Pages pass a value with a .Title field to "head".
+*/}}
+
+{{define "appname"}}App{{end}}
+{{define "brandname"}}{{template "appname"}}{{end}}
+{{define "logo"}}<svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="currentColor" fill-opacity=".14"/><circle cx="16" cy="16" r="6" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>{{end}}
+{{define "headextra"}}{{end}}
+{{define "navlinks"}}{{end}}
+{{define "navtools"}}{{end}}
+
+{{define "head"}}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="htmx-config" content='{"responseHandling":[{"code":"204","swap":false},{"code":"...","swap":true}],"allowEval":false,"includeIndicatorStyles":false,"historyCacheSize":0}'>
+<title>{{if .Title}}{{.Title}} · {{end}}{{template "appname"}}</title>
+<meta name="theme-color" content="#f3f3f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e0f11" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="/ui/ui.css?v={{assetv}}">
+<script src="/ui/htmx.min.js?v={{assetv}}" defer></script>
+<script>{{themejs}}</script>
+<script src="/ui/ui.js?v={{assetv}}" defer></script>
+{{template "headextra" .}}
+<script src="/ui/alpine.min.js?v={{assetv}}" defer></script>
+</head>
+<body>{{end}}
+
+{{/* the htmx modal (hx-target="#modal-body" opens it) and the toast stack */}}
+{{define "foot"}}
+<dialog id="modal" aria-label="Dialog"><div id="modal-body"></div></dialog>
+<div class="toasts" x-data="toasts" aria-live="polite">
+  <template x-for="t in items" x-bind:key="t.id">
+    <div class="toast" x-bind:data-ok="t.ok" x-transition x-on:click="remove(t.id)"><i></i><span x-text="t.msg"></span></div>
+  </template>
+</div>
+</body>
+</html>{{end}}
+
+{{define "brand"}}<a class="brand" href="/">{{template "logo"}}<span>{{template "brandname"}}</span></a>{{end}}
+
+{{/* sticky top bar; on phones the links become a bottom tab bar you can swipe between */}}
+{{define "topbar"}}
+<header class="top"><div class="wrap">
+  {{template "brand"}}
+  <nav>{{template "navlinks" .}}</nav>
+  <div class="tools">{{template "thememenu"}}{{template "navtools" .}}</div>
+</div></header>{{end}}
+
+{{/* (dict "Href" "/" "Icon" "home" "Label" "Home" "On" true) */}}
+{{define "navlink"}}<a href="{{.Href}}"{{if .On}} aria-current="page"{{end}}>{{icon .Icon}}<span class="lbl">{{.Label}}</span></a>{{end}}
+
+{{define "thememenu"}}<details class="menu theme">
+  <summary class="btn ghost icon" title="Theme" aria-label="Theme">{{icon "monitor" "i-sys"}}{{icon "sun" "i-light"}}{{icon "moon" "i-dark"}}</summary>
+  <div class="menulist" role="menu" aria-label="Theme"><button type="button" role="menuitemradio" data-theme-set="light">{{icon "sun"}}Light{{icon "check" "tick"}}</button><button type="button" role="menuitemradio" data-theme-set="dark">{{icon "moon"}}Dark{{icon "check" "tick"}}</button><button type="button" role="menuitemradio" data-theme-set="system">{{icon "monitor"}}System{{icon "check" "tick"}}</button></div>
+</details>{{end}}
+
+{{/* signed-in user's menu, for navtools: (dict "Name" "jane.doe" "Sub" "optional line, e.g. an email" "Logout" "/logout"); override "usermenuitems" to add items above Log out */}}
+{{define "usermenuitems"}}{{end}}
+{{define "usermenu"}}<details class="menu user">
+  <summary class="btn ghost icon" title="{{.Name}}" aria-label="Account menu"><span class="avatar sm av-{{hue .Name}}" aria-hidden="true">{{initials .Name}}</span></summary>
+  <div class="menulist" role="menu" aria-label="Account"><div class="who"><b>{{.Name}}</b>{{if .Sub}}<span class="muted">{{.Sub}}</span>{{end}}</div>{{template "usermenuitems" .}}<form method="post" action="{{or .Logout "/logout"}}"><button role="menuitem" class="danger">{{icon "logout"}}Log out</button></form></div>
+</details>{{end}}
+
+{{/* top of a <main class="auth"> page: theme menu in the corner, big logo and name */}}
+{{define "authbrand"}}<div class="authtools">{{template "thememenu"}}</div>
+  <div class="authbrand">{{template "logo"}}<span class="brand">{{template "brandname"}}</span></div>{{end}}
+
+{{/* .Error and .Flash of the page data, as alert boxes */}}
+{{define "msgs"}}{{if .Error}}<p class="msg error" role="alert">{{.Error}}</p>{{end}}{{if .Flash}}<p class="msg ok" role="status">{{.Flash}}</p>{{end}}{{end}}
+
+{{/* read-only text with a Copy button: {{template "copyfield" "some text"}}; wrap in <div class="sh"> for a "$ " prompt */}}
+{{define "copyfield"}}<div class="cmd" x-data="copy"><pre x-ref="src" tabindex="0">{{.}}</pre><button type="button" class="copybtn" x-on:click="copy()" x-bind:data-done="done">{{icon "copy" "i-copy"}}{{icon "check" "i-done"}}<span class="lbl" x-text="label">Copy</span></button></div>{{end}}
+
+{{/* password input with a show/hide eye: (dict "Name" "password" "Auto" "current-password" "Required" true) */}}
+{{define "password"}}<span class="pw" x-data="reveal"><input name="{{.Name}}" type="password" x-bind:type="type" autocomplete="{{or .Auto "current-password"}}"{{if .Required}} required{{end}}><button type="button" class="peek" x-on:click="toggle()" x-bind:aria-pressed="shown" aria-label="Show password" title="Show password"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="m3 3 18 18"/></svg></button></span>{{end}}
+
+{{/* sticky dialog header with a close button: (dict "Title" "Edit" "Sub" "optional line" "ID" "optional id for aria-labelledby") */}}
+{{define "modalhead"}}<div class="modalhead"><div><h2{{if .ID}} id="{{.ID}}"{{end}}>{{.Title}}</h2>{{if .Sub}}<p class="muted">{{.Sub}}</p>{{end}}</div><button type="button" class="btn ghost icon" data-close aria-label="Close">{{icon "x"}}</button></div>{{end}}
+
+{{/* page links with gaps: (dict "Page" .Page "Total" .Pages "URL" "?page="); the page number is appended to URL */}}
+{{define "pagination"}}{{$u := .URL}}{{$p := .Page}}{{$n := .Total}}{{if gt $n 1}}<nav class="pages" aria-label="Pages">
+  {{if gt $p 1}}<a class="btn" href="{{$u}}{{add $p -1}}" rel="prev" aria-label="Previous page">{{icon "chevleft"}}</a>{{else}}<span class="btn" aria-disabled="true">{{icon "chevleft"}}</span>{{end}}
+  {{range pages $p $n}}{{if eq . 0}}<span class="gap" aria-hidden="true">…</span>{{else}}<a class="btn" href="{{$u}}{{.}}"{{if eq . $p}} aria-current="page"{{end}}>{{.}}</a>{{end}}{{end}}
+  {{if lt $p $n}}<a class="btn" href="{{$u}}{{add $p 1}}" rel="next" aria-label="Next page">{{icon "chevright"}}</a>{{else}}<span class="btn" aria-disabled="true">{{icon "chevright"}}</span>{{end}}
+</nav>{{end}}{{end}}

@@ -1,0 +1,11 @@
+<button class="btn" type="button" data-dialog="demo-sheet">Open sheet</button>
+<dialog id="demo-sheet" class="sheet" aria-labelledby="demo-sheet-h">
+  <form class="stack" method="dialog">
+    {{template "modalhead" (dict "Title" "Rename" "Sub" "Rendered with the page, opened by data-dialog." "ID" "demo-sheet-h")}}
+    <label>Name <input name="name" autocomplete="off" placeholder="Build server"></label>
+    <div class="actions">
+      <button type="button" class="btn ghost" data-close>Cancel</button>
+      <button type="button" class="btn primary" data-close>Save</button>
+    </div>
+  </form>
+</dialog>

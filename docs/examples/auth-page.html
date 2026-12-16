@@ -1,0 +1,13 @@
+{{template "head" .}}
+<main class="auth">
+  {{template "authbrand"}}
+  <h1>Welcome back</h1>
+  <p class="muted">Log in to wake your machines.</p>
+  <form class="card pad stack" method="post" action="/demo/login">
+    {{template "msgs" .}}
+    <label>Username <input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+    <label><span class="labelrow">Password<a href="#">Forgot password?</a></span>{{template "password" (dict "Name" "password" "Required" true)}}</label>
+    <button class="btn primary block">Log in</button>
+  </form>
+</main>
+{{template "foot" .}}

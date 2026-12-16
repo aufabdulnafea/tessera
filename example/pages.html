@@ -1,0 +1,211 @@
+{{/* app overrides of the kit's slots */}}
+{{define "appname"}}Tessera{{end}}
+{{define "brandname"}}Ui<b>Kit</b>{{end}}
+{{define "navlinks"}}
+  {{template "navlink" (dict "Href" "/" "Icon" "home" "Label" "Home" "On" (eq .Title "Home"))}}
+  {{template "navlink" (dict "Href" "/forms" "Icon" "sliders" "Label" "Forms" "On" (eq .Title "Forms"))}}
+  {{template "navlink" (dict "Href" "/lists" "Icon" "user" "Label" "Lists" "On" (eq .Title "Lists"))}}
+{{end}}
+{{define "navtools"}}<a class="btn ghost icon" href="/login" title="Log out" aria-label="Log out">{{icon "logout"}}</a>{{end}}
+
+{{define "home"}}{{template "head" .}}{{template "topbar" .}}
+<main class="wrap">
+  <div class="pagehead">
+    <div><h1>Home</h1><p class="muted">Tiles, buttons, menus, dialogs and toasts.</p></div>
+    <div class="row">
+      <a class="btn ghost" href="/forms">{{icon "sliders"}}<span class="lbl">Forms</span></a>
+      <button class="btn primary" hx-get="/modal" hx-target="#modal-body">{{icon "plus"}}<span class="lbl">Add item</span></button>
+    </div>
+  </div>
+
+  {{/* data-poll: skips polls while hidden or while a menu inside is open; the server answers 204 if unchanged */}}
+  <section id="tiles" data-poll hx-get="/tiles" hx-trigger="every 2s" hx-swap="innerHTML">{{template "tiles" .}}</section>
+
+  <section class="card pad stack">
+    <h2>Buttons</h2>
+    <div class="row">
+      <button class="btn primary">Primary</button>
+      <button class="btn">Default</button>
+      <button class="btn ghost">Ghost</button>
+      <button class="btn danger">Danger</button>
+      <button class="btn ghost danger-text">Danger text</button>
+      <button class="btn icon" aria-label="Edit">{{icon "edit"}}</button>
+      <button class="btn sm">Small</button>
+      <button class="btn" disabled>Disabled</button>
+    </div>
+    <div class="row">
+      <button class="btn" hx-post="/toast" hx-vals='{"ok":"1"}' hx-swap="none">{{icon "check"}}Success toast</button>
+      <button class="btn" hx-post="/toast" hx-swap="none">{{icon "x"}}Error toast</button>
+      <button class="btn" hx-post="/slow" hx-swap="none" hx-disabled-elt="this">{{icon "clock"}}Slow request (spinner)</button>
+      <button class="btn" type="button" data-dialog="sheet">Open a static sheet</button>
+    </div>
+    <div class="row">
+      {{/* confirm: a two-step destructive action */}}
+      <span class="confirm" x-data="confirm" x-on:click.outside="close()">
+        <button type="button" class="btn ghost danger-text" x-show="!open" x-on:click="toggle()">Delete</button>
+        <span class="row" x-show="open" x-cloak><button class="btn danger" hx-post="/toast" hx-vals='{"ok":"1"}' hx-swap="none" x-on:click="close()">Delete for good</button><button type="button" class="btn ghost" x-on:click="close()">Keep</button></span>
+      </span>
+      {{/* dropdown: same Alpine component, as a menu */}}
+      <div class="dropdown" x-data="confirm" x-on:click.outside="close()" x-on:keydown.escape.stop="esc()">
+        <button type="button" class="btn" x-on:click="toggle()" x-bind:aria-expanded="open" aria-haspopup="menu">More {{icon "chevdown"}}</button>
+        <div class="menulist" role="menu" x-show="open" x-cloak>
+          <button type="button" role="menuitem" x-on:click="close()">{{icon "restart"}}Restart</button>
+          <button type="button" role="menuitem" x-on:click="close()">{{icon "moon"}}Sleep</button>
+          <button type="button" role="menuitem" class="danger" x-on:click="close()">{{icon "trash"}}Delete</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card pad stack">
+    <h2>Chips and pills</h2>
+    <div class="tags"><span class="chip">Default</span><span class="chip ok">{{icon "lock"}}2FA on</span><span class="chip warn">No 2FA</span><span class="chip fail">Failed</span><span class="badge">You</span></div>
+    <div class="tags"><span class="pill"><i></i>Offline</span><span class="pill ok live"><i></i>Online</span><span class="pill warn blink"><i></i>Starting</span><span class="pill fail"><i></i>Error</span></div>
+  </section>
+
+  <div class="empty card">
+    {{icon "monitor" "big"}}
+    <h2>Empty state</h2>
+    <p class="muted">Nothing here yet. Say what to do next.</p>
+    <div class="row center"><a class="btn ghost" href="/lists">Browse</a><button class="btn primary" hx-get="/modal" hx-target="#modal-body">Add item</button></div>
+  </div>
+
+  <dialog id="sheet" class="sheet" aria-labelledby="sheet-h">
+    <form class="stack" method="dialog">
+      {{template "modalhead" (dict "Title" "A static sheet" "Sub" "Rendered with the page; opened by data-dialog. On phones it is a bottom sheet you can drag down." "ID" "sheet-h")}}
+      <label>Name <input name="n" autocomplete="off" placeholder="Anything"></label>
+      <div class="actions"><button type="button" class="btn ghost" data-close>Cancel</button><button type="button" class="btn primary" data-close>Done</button></div>
+    </form>
+  </dialog>
+</main>
+{{template "foot" .}}{{end}}
+
+{{define "tiles"}}<div class="grid">{{range .Tiles}}
+<article class="tile" aria-label="{{.Name}}, {{.Label}}">
+  <header>
+    <div class="ibox">{{icon "monitor"}}</div>
+    <div class="grow"><h2>{{.Name}}</h2><p class="mono muted">{{.Sub}}</p></div>
+    <span class="pill {{.State}}{{if .Live}} live{{end}}"><i></i>{{.Label}}</span>
+  </header>
+  <dl><div><dt>Uptime</dt><dd>{{if .Live}}3 days{{else}}—{{end}}</dd></div><div><dt>Seen</dt><dd>just now</dd></div></dl>
+  <div class="tags"><span class="chip mono">22</span><span class="chip">{{icon "clock"}}Wake 07:30</span></div>
+  <footer>
+    <button class="btn primary main" hx-post="/slow" hx-swap="none" hx-disabled-elt="this">{{icon "power"}}<span class="lbl">Start</span></button>
+    <button class="btn ghost icon" hx-get="/modal" hx-target="#modal-body" aria-label="Edit {{.Name}}">{{icon "edit"}}</button>
+  </footer>
+</article>{{end}}</div>{{end}}
+
+{{/* rendered into #modal-body: the dialog opens on swap, closes on the "saved" event */}}
+{{define "modalform"}}<form class="stack" hx-post="/modal" hx-target="#modal-body">
+  {{template "modalhead" (dict "Title" "Add item" "Sub" "Leave the name empty to see a validation error.")}}
+  {{template "msgs" .}}
+  <div class="cols">
+    <label>Name <input name="name" maxlength="64" placeholder="Build server" autofocus></label>
+    <label><span>Address <span class="opt">optional</span></span><input name="addr" class="mono" placeholder="10.0.0.4"></label>
+  </div>
+  <fieldset>
+    <legend>Details <span class="opt">optional</span></legend>
+    <label>Notes <textarea name="notes" placeholder="Anything worth remembering"></textarea></label>
+  </fieldset>
+  <div class="row modalfoot">
+    <span class="grow"></span>
+    <button type="button" class="btn ghost" data-close>Cancel</button>
+    <button class="btn primary">Save</button>
+  </div>
+</form>{{end}}
+
+{{define "forms"}}{{template "head" .}}{{template "topbar" .}}
+<main class="wrap">
+  <div class="pagehead"><div><h1>Forms</h1><p class="muted">Fields, settings sections, steps and copy fields.</p></div></div>
+  <section class="card pad split">
+    <div class="sechead"><h2>Fields <span class="chip ok">On</span></h2><p class="muted">A settings section: title on the left, controls on the right.</p></div>
+    <form class="stack" hx-post="/toast" hx-vals='{"ok":"1"}' hx-swap="none">
+      <div class="cols">
+        <label>Text <input name="a" placeholder="Placeholder"></label>
+        <label><span>Number <span class="opt">optional</span></span><input name="b" type="number" value="587"></label>
+        <label>Select <select name="c"><option>One</option><option>Two</option></select></label>
+        <label>Password {{template "password" (dict "Name" "pw" "Auto" "new-password")}}</label>
+      </div>
+      <label>Textarea <textarea name="d"></textarea><span class="hint">A hint under the field.</span></label>
+      <fieldset class="seg"><legend>Segmented</legend><div class="segs three">
+        <label><input type="radio" name="s" value="off" checked><span>Off</span></label>
+        <label><input type="radio" name="s" value="fail"><span>Failures</span></label>
+        <label><input type="radio" name="s" value="all"><span>Everything</span></label>
+      </div></fieldset>
+      <label class="check"><input type="checkbox" name="e" value="1"> A checkbox</label>
+      <p class="msg error">An error message.</p>
+      <p class="msg ok">A success message.</p>
+      <details class="more"><summary>More options</summary><p class="hint">Hidden until opened.</p></details>
+      <div class="actions"><button type="button" class="btn ghost">Cancel</button><button class="btn primary">Save</button></div>
+    </form>
+  </section>
+  <section class="card pad split">
+    <div class="sechead"><h2>Steps</h2><p class="muted">Numbered instructions with copy fields.</p></div>
+    <ol class="steps">
+      <li><h3>Run this</h3><p class="muted">The copy button falls back to a hidden textarea on plain-http pages.</p><div class="sh">{{template "copyfield" "echo hello from tessera"}}</div></li>
+      <li><h3>Paste a key</h3>{{template "copyfield" "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExampleKeyOnlyForTheGallery tessera"}}</li>
+      <li><h3>Done <span class="opt">optional</span></h3><p class="muted">The last step has no line below it.</p></li>
+    </ol>
+  </section>
+  <section class="card acard">
+    <header><span class="ibox">{{icon "shield"}}</span><div><h2>Section card <span class="chip">Off</span></h2><p class="muted">An icon header with a body below, as on an account page.</p></div><button class="btn primary">Set up</button></header>
+    <form class="abody">
+      <label for="code">Enter the code your app shows</label>
+      <div class="inline"><input id="code" name="code" class="otp" inputmode="numeric" placeholder="123 456"><button type="button" class="btn ghost danger-text">Turn off</button></div>
+    </form>
+  </section>
+</main>
+{{template "foot" .}}{{end}}
+
+{{define "lists"}}{{template "head" .}}{{template "topbar" .}}
+<main class="wrap">
+  <div class="pagehead"><div class="row"><span class="avatar lg av-{{hue "jane.doe"}}" aria-hidden="true">{{initials "jane.doe"}}</span><div><h1>Lists</h1><p class="muted">Rows, lines, logs and tables.</p></div></div></div>
+  <section class="card pad split">
+    <div class="sechead"><h2>People</h2><p class="muted">A bordered list of rows with an add button.</p></div>
+    <ul class="rows">
+      {{range $n := (dict "a" "jane.doe" "b" "admin" "c" "sam_lee")}}<li>
+        <span class="avatar av-{{hue $n}}" aria-hidden="true">{{initials $n}}</span>
+        <div class="grow"><b>{{$n}}</b><span class="hint">{{$n}}@example.com</span></div>
+        <form class="rowact"><button type="button" class="btn sm ghost danger-text">Remove</button></form>
+      </li>{{end}}
+      <li class="adder"><button type="button" hx-get="/modal" hx-target="#modal-body"><span class="plus" aria-hidden="true">{{icon "plus"}}</span>Add person</button></li>
+    </ul>
+  </section>
+  <section class="card pad split">
+    <div class="sechead"><h2>Lines</h2><p class="muted">A plain divided list.</p></div>
+    <ul class="lines">
+      <li><span class="ibox">{{icon "laptop"}}</span><div class="grow"><b>Firefox on Linux</b><span class="hint">10.0.0.2 · active {{ago .Now}}</span></div><span class="chip ok">This browser</span></li>
+      <li><span class="ibox">{{icon "phone"}}</span><div class="grow"><b>Safari on iPhone</b><span class="hint">10.0.0.7 · next run {{when .Now}}</span></div><button class="btn sm ghost danger-text">Log out</button></li>
+    </ul>
+  </section>
+  <section class="card pad split">
+    <div class="sechead"><h2>Activity</h2><p class="muted">Newest first.</p></div>
+    <ul class="log"><li><i></i><span class="grow">Started Build server</span><span class="muted">jane · 2m ago</span></li><li class="fail"><i></i><span class="grow">Backup NAS did not answer</span><span class="muted">schedule · 1h ago</span></li></ul>
+  </section>
+  <div class="card list">
+    <table>
+      <thead><tr><th>Address</th><th>Name</th><th></th></tr></thead>
+      <tbody>
+        <tr><td class="mono">10.0.0.4</td><td>build</td><td class="end"><span class="chip ok">Saved</span></td></tr>
+        <tr><td class="mono">10.0.0.9</td><td><span class="muted">—</span></td><td class="end"><button class="btn sm">Add</button></td></tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+{{template "foot" .}}{{end}}
+
+{{define "login"}}{{template "head" .}}
+<main class="auth">
+  {{template "authbrand"}}
+  <h1>Welcome back</h1>
+  <p class="muted">Any username and password will do.</p>
+  <form class="card pad stack" method="post" action="/login">
+    {{template "msgs" .}}
+    <label>Username <input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" autofocus></label>
+    <label><span class="labelrow">Password<a href="/login">Forgot password?</a></span>{{template "password" (dict "Name" "password")}}</label>
+    <button class="btn primary block">Log in</button>
+    <p class="or" role="separator">or</p>
+    <a class="btn ghost block" href="/">{{icon "key"}}Continue with SSO</a>
+  </form>
+</main>
+{{template "foot" .}}{{end}}

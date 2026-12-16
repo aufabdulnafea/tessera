@@ -1,0 +1,12 @@
+<button class="btn" type="button" data-dialog="demo-drawer">{{icon "filter"}}Filters</button>
+<dialog id="demo-drawer" class="drawer" aria-labelledby="demo-drawer-h">
+  <form class="stack" method="dialog">
+    {{template "modalhead" (dict "Title" "Filters" "Sub" "Slides in from the right. On phones it's a bottom sheet." "ID" "demo-drawer-h")}}
+    <label>Status <select name="status"><option>Any</option><option>Online</option><option>Offline</option></select></label>
+    <label class="check"><input type="checkbox" class="switch" role="switch" name="mine" checked> Only my devices</label>
+    <div class="actions">
+      <button type="button" class="btn ghost" data-close>Reset</button>
+      <button type="button" class="btn primary" data-close>Apply</button>
+    </div>
+  </form>
+</dialog>

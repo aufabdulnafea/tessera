@@ -1,0 +1,70 @@
+{{define "appname"}}tessera{{end}}
+{{define "headextra"}}<link rel="stylesheet" href="/docs-static/docs.css?v={{assetv}}">
+<script src="/docs-static/docs.js?v={{assetv}}" defer></script>{{end}}
+
+{{define "docpage"}}{{template "head" .}}
+<header class="dh"><div class="dh-in">
+  <button type="button" class="btn ghost icon dh-menu" data-dialog="navsheet" aria-label="Menu">{{icon "menu"}}</button>
+  <a class="brand" href="/docs/introduction">{{template "logo"}}<span>tessera</span></a>
+  <nav class="dh-links">
+    <a href="/docs/introduction"{{if eq .Section "Getting started"}} aria-current="true"{{end}}>Docs</a>
+    <a href="/docs/button"{{if eq .Section "Components"}} aria-current="true"{{end}}>Components</a>
+  </nav>
+  <button type="button" class="dh-search" data-dialog="search">{{icon "search"}}<span>Search docs…</span><kbd>Ctrl K</kbd></button>
+  {{template "thememenu"}}
+</div></header>
+
+<div class="dl">
+  <aside class="side" aria-label="Docs">{{template "sidenav" .}}</aside>
+  <main class="doc" id="doc">
+    <nav class="crumbs" aria-label="Breadcrumb"><ol><li>Docs</li><li>{{.Section}}</li><li aria-current="page">{{.Doc.Title}}</li></ol></nav>
+    <h1>{{.Doc.Title}}</h1>
+    <p class="lead">{{.Doc.Desc}}</p>
+    {{render (printf "doc/%s" .Doc.Slug) .}}
+    <nav class="pager" aria-label="Pages">
+      {{with .Prev}}<a class="btn ghost" href="/docs/{{.Slug}}" rel="prev">{{icon "chevup" "left"}}{{.Title}}</a>{{else}}<span></span>{{end}}
+      {{with .Next}}<a class="btn ghost" href="/docs/{{.Slug}}" rel="next">{{.Title}}{{icon "chevup" "right"}}</a>{{end}}
+    </nav>
+  </main>
+  <aside class="toc" aria-label="On this page"><p>On this page</p><ul id="toc"></ul></aside>
+</div>
+
+<dialog id="navsheet" class="sheet" aria-label="Docs">
+  <div>{{template "modalhead" (dict "Title" "tessera docs")}}<div class="side">{{template "sidenav" .}}</div></div>
+</dialog>
+<dialog id="search" class="sheet search" aria-label="Search docs">
+  <div>
+    <label class="search-in">{{icon "search"}}<span class="sr">Search docs</span><input type="search" placeholder="Search docs…" autocomplete="off" autofocus></label>
+    <ul class="search-list">{{range .Sections}}{{$s := .Title}}{{range .Docs}}
+      <li><a href="/docs/{{.Slug}}"><b>{{.Title}}</b><span class="hint">{{$s}} · {{.Desc}}</span></a></li>{{end}}{{end}}
+    </ul>
+    <p class="hint search-none" hidden>No results.</p>
+  </div>
+</dialog>
+{{template "foot" .}}{{end}}
+
+{{define "sidenav"}}{{$cur := .Doc.Slug}}{{range .Sections}}<div class="side-sec">
+  <h4>{{.Title}}</h4>
+  {{range .Docs}}<a href="/docs/{{.Slug}}"{{if eq .Slug $cur}} aria-current="page"{{end}}>{{.Title}}</a>{{end}}
+</div>{{end}}{{end}}
+
+{{/* a live example: {{template "example" "button-variants"}} renders examples/button-variants.html with its code */}}
+{{define "example"}}{{with ex .}}<div class="ex" x-data="tabs" data-tab="preview">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" x-bind:aria-selected="is('preview')" x-on:click="show('preview')" aria-selected="true">Preview</button>
+    <button type="button" role="tab" x-bind:aria-selected="is('code')" x-on:click="show('code')" aria-selected="false">Code</button>
+  </div>
+  <div class="ex-preview{{if .Page}} framed{{end}}" x-show="is('preview')">{{if .Page}}<iframe src="/preview/{{.Name}}" title="{{.Name}} preview" loading="lazy"></iframe>{{else}}{{.HTML}}{{end}}</div>
+  <div x-show="is('code')" x-cloak>{{template "code" .Raw}}</div>
+</div>{{end}}{{end}}
+
+{{/* a highlighted code block with a copy button: {{template "code" `source`}} */}}
+{{define "code"}}<div class="code" x-data="copy"><pre x-ref="src" tabindex="0">{{hl .}}</pre><button type="button" class="code-copy" x-on:click="copy()" x-bind:data-done="done" aria-label="Copy code">{{icon "copy" "i-copy"}}{{icon "check" "i-done"}}</button></div>{{end}}
+
+{{/* the form the htmx examples load into the modal */}}
+{{define "demo-modal"}}<form class="stack" hx-post="/demo/modal" hx-target="#modal-body">
+  {{template "modalhead" (dict "Title" "Add item" "Sub" "Leave the name empty to see a validation error.")}}
+  {{template "msgs" .}}
+  <label>Name <input name="name" maxlength="64" placeholder="Build server" autofocus></label>
+  <div class="row modalfoot"><span class="grow"></span><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn primary">Save</button></div>
+</form>{{end}}

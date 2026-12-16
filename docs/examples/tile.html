@@ -1,0 +1,15 @@
+<div class="grid">
+  <article class="tile" aria-label="Build server, Online">
+    <header>
+      <div class="ibox">{{icon "monitor"}}</div>
+      <div class="grow"><h2>Build server</h2><p class="mono muted">10.0.0.4</p></div>
+      <span class="pill ok live"><i></i>Online</span>
+    </header>
+    <dl><div><dt>MAC</dt><dd class="mono">3c:7c:3f:12:ab:cd</dd></div><div><dt>Last seen</dt><dd>Now</dd></div></dl>
+    <div class="tags"><span class="chip mono">22</span><span class="chip">{{icon "clock"}}Wake 07:30</span></div>
+    <footer>
+      <button class="btn primary main" hx-post="/demo/slow" hx-swap="none" hx-disabled-elt="this">{{icon "power"}}<span class="lbl">Wake</span></button>
+      <button class="btn ghost icon" aria-label="Edit Build server">{{icon "edit"}}</button>
+    </footer>
+  </article>
+</div>

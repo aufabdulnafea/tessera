@@ -1,0 +1,12 @@
+<div class="stack" x-data="tabs" data-tab="overview">
+  <div class="tabs" role="tablist" aria-label="Device">
+    <button type="button" role="tab" x-bind:aria-selected="is('overview')" x-on:click="show('overview')" aria-selected="true">Overview</button>
+    <button type="button" role="tab" x-bind:aria-selected="is('activity')" x-on:click="show('activity')" aria-selected="false">Activity</button>
+    <button type="button" role="tab" x-bind:aria-selected="is('settings')" x-on:click="show('settings')" aria-selected="false">Settings</button>
+  </div>
+  <div role="tabpanel" x-show="is('overview')"><p class="muted">Build server is online. It last woke at 07:30.</p></div>
+  <div role="tabpanel" x-show="is('activity')" x-cloak>
+    <ul class="log"><li><i></i><span class="grow">Woke Build server</span><span class="muted">jane · 2m ago</span></li></ul>
+  </div>
+  <div role="tabpanel" x-show="is('settings')" x-cloak><label class="check"><input type="checkbox" class="switch" role="switch" checked> Wake on schedule</label></div>
+</div>

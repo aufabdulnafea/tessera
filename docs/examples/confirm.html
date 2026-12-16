@@ -1,0 +1,7 @@
+<span class="confirm" x-data="confirm" x-on:click.outside="close()">
+  <button type="button" class="btn ghost danger-text" x-show="!open" x-on:click="toggle()">Delete</button>
+  <span class="row" x-show="open" x-cloak>
+    <button class="btn danger" hx-post="/demo/toast" hx-vals='{"ok":"1"}' hx-swap="none" x-on:click="close()">Delete for good</button>
+    <button type="button" class="btn ghost" x-on:click="close()">Keep</button>
+  </span>
+</span>

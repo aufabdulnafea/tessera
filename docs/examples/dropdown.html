@@ -1,0 +1,8 @@
+<div class="dropdown" x-data="confirm" x-on:click.outside="close()" x-on:keydown.escape.stop="esc()">
+  <button type="button" class="btn" x-on:click="toggle()" x-bind:aria-expanded="open" aria-haspopup="menu">Power {{icon "chevdown"}}</button>
+  <div class="menulist" role="menu" x-show="open" x-cloak>
+    <button type="button" role="menuitem" x-on:click="close()">{{icon "restart"}}Restart</button>
+    <button type="button" role="menuitem" x-on:click="close()">{{icon "moon"}}Sleep</button>
+    <button type="button" role="menuitem" class="danger" x-on:click="close()">{{icon "stop"}}Shut down</button>
+  </div>
+</div>
