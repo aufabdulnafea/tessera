@@ -3,6 +3,8 @@ package main
 import (
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -49,6 +51,28 @@ func TestHighlight(t *testing.T) {
 	for _, want := range []string{`<span class="tk-tag">&lt;a</span>`, `<span class="tk-attr">href</span>`, `<span class="tk-str">&#34;/x&#34;</span>`, `<span class="tk-tmpl">{{icon &#34;edit&#34;}}</span>`, ` · &amp; `} {
 		if !strings.Contains(got, want) {
 			t.Errorf("missing %s in %s", want, got)
+		}
+	}
+}
+
+// The static export writes every page under the base path, with assets alongside.
+func TestExport(t *testing.T) {
+	dir := t.TempDir()
+	if err := export(dir, "/base"); err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile(filepath.Join(dir, "docs", "button", "index.html"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{`href="/base/ui/ui.css`, `href="/base/docs/introduction"`} {
+		if !strings.Contains(string(b), want) {
+			t.Errorf("missing %s", want)
+		}
+	}
+	for _, f := range []string{"index.html", "ui/alpine.min.js", "docs-static/docs.css", "preview/auth-page/index.html", "demo/modal/index.html"} {
+		if _, err := os.Stat(filepath.Join(dir, f)); err != nil {
+			t.Error(err)
 		}
 	}
 }

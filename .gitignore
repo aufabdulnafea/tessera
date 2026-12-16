@@ -3,6 +3,7 @@
 *.test
 *.out
 /docs/docs
+/_site
 /example/example
 
 # Editors and OS

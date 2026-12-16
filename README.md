@@ -44,6 +44,7 @@ Try it from a clone:
 
 ```sh
 go run ./docs           # documentation site: http://localhost:8080 (ADDR=:9000 to change)
+OUT=_site BASE=/tessera go run ./docs  # the same site as static files, as deployed to GitHub Pages
 go run ./example        # a small starter app using the kit
 ```
 

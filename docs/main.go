@@ -1,6 +1,7 @@
 // Command docs serves the tessera documentation site, built with tessera itself.
 //
 //	go run ./docs   # then open http://localhost:8080 (ADDR=:9000 to change)
+//	OUT=_site BASE=/tessera go run ./docs   # write it as static files, for GitHub Pages
 //
 // Each component page is a "doc/<slug>" template in pages.html. Its examples are files in examples/:
 // one file is both the live preview and the code shown under it, so the two never drift apart.
@@ -16,7 +17,9 @@ import (
 	"io/fs"
 	"log"
 	"net/http"
+	"net/http/httptest"
 	"os"
+	"path/filepath"
 	"slices"
 	"sort"
 	"strings"
@@ -106,6 +109,12 @@ type page struct {
 type exData struct{ Title, Error, Flash string }
 
 func main() {
+	if out := os.Getenv("OUT"); out != "" {
+		if err := export(out, os.Getenv("BASE")); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
 	addr := cmp.Or(os.Getenv("ADDR"), ":8080")
 	log.Println("docs on", addr)
 	log.Fatal(http.ListenAndServe(addr, newSite()))
@@ -229,4 +238,66 @@ func newSite() http.Handler {
 	// the docs frame their own whole-page examples
 	tessera.CSP = strings.Replace(tessera.CSP, "frame-ancestors 'none'", "frame-ancestors 'self'; frame-src 'self'", 1)
 	return tessera.Secure(mux)
+}
+
+// export writes the site under dir as static files, served at the URL prefix base (e.g. /tessera on GitHub Pages).
+// shortcut: a static host can't answer the POST demos (toast, slow, login) and the clock is frozen at build time;
+// host the Go server if those must work.
+func export(dir, base string) error {
+	site := newSite()
+	paths := []string{"/demo/modal", "/demo/clock"}
+	for _, s := range sections {
+		for _, d := range s.Docs {
+			paths = append(paths, "/docs/"+d.Slug)
+		}
+	}
+	names, _ := fs.Glob(files, "examples/*.html")
+	for _, f := range names {
+		if b, _ := files.ReadFile(f); bytes.Contains(b, []byte(`{{template "head"`)) {
+			paths = append(paths, "/preview/"+strings.TrimSuffix(filepath.Base(f), ".html"))
+		}
+	}
+	assets := []string{"/ui/ui.css", "/ui/ui.js", "/ui/htmx.min.js", "/ui/alpine.min.js"}
+	statics, _ := fs.Glob(files, "static/*")
+	for _, f := range statics {
+		assets = append(assets, "/docs-static/"+strings.TrimPrefix(f, "static/"))
+	}
+
+	write := func(path string, b []byte) error {
+		path = filepath.Join(dir, filepath.FromSlash(path))
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			return err
+		}
+		return os.WriteFile(path, b, 0o644)
+	}
+	get := func(path string) ([]byte, error) {
+		w := httptest.NewRecorder()
+		site.ServeHTTP(w, httptest.NewRequest("GET", path, nil))
+		if w.Code != http.StatusOK {
+			return nil, fmt.Errorf("%s: %d", path, w.Code)
+		}
+		return w.Body.Bytes(), nil
+	}
+	for _, p := range assets {
+		b, err := get(p)
+		if err == nil {
+			err = write(p, b)
+		}
+		if err != nil {
+			return err
+		}
+	}
+	// every root-relative URL in the pages is an attribute value; code samples are escaped (&#34;) so they stay as written
+	prefix := strings.NewReplacer(`="/`, `="`+base+"/")
+	for _, p := range paths {
+		b, err := get(p)
+		if err == nil {
+			err = write(p+"/index.html", []byte(prefix.Replace(string(b))))
+		}
+		if err != nil {
+			return err
+		}
+	}
+	// the server redirects / to the first page
+	return write("index.html", []byte(`<!DOCTYPE html><meta http-equiv="refresh" content="0; url=`+base+`/docs/introduction/">`))
 }
