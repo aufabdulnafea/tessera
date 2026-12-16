@@ -3,7 +3,12 @@
   {{template "navlink" (dict "Href" "#" "Icon" "sliders" "Label" "Settings" "On" false)}}
   {{template "navlink" (dict "Href" "#" "Icon" "user" "Label" "Account" "On" false)}}
 {{end}}
-{{define "navtools"}}{{template "usermenu" (dict "Name" "jane.doe" "Sub" "jane@example.com")}}{{end}}
+{{define "apps"}}
+  {{template "app" (dict "Href" "#" "Icon" "monitor" "Label" "Devices" "On" true)}}
+  {{template "app" (dict "Href" "#" "Icon" "calendar" "Label" "Calendar")}}
+  {{template "app" (dict "Href" "#" "Icon" "chart" "Label" "Reports")}}
+{{end}}
+{{define "navtools"}}{{template "appmenu" .}}{{template "usermenu" (dict "Name" "jane.doe" "Sub" "jane@example.com")}}{{end}}
 
 {{template "head" .}}{{template "topbar" .}}
 <main class="wrap">

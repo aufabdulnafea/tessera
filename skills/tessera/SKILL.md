@@ -54,7 +54,7 @@ Page data needs `.Title`; give it `.Error`/`.Flash` to use `{{template "msgs" .}
 
 - Shell: `head` (needs `.Title`), `foot` (shared `#modal`/`#modal-body` + toasts), `topbar`, `authbrand`.
 - Slots to override: `appname`, `brandname`, `logo`, `headextra`, `navlinks`, `navtools`.
-- Helpers: `navlink (dict "Href" "Icon" "Label" "On")`, `modalhead (dict "Title" "Sub" "ID")`, `password (dict "Name" "Auto" "Required")`, `copyfield "text"`, `msgs .`, `thememenu`, `usermenu (dict "Name" "Sub" "Logout")` (add items by defining `usermenuitems`), `pagination (dict "Page" "Total" "URL")`.
+- Helpers: `navlink (dict "Href" "Icon" "Label" "On")`, `modalhead (dict "Title" "Sub" "ID")`, `password (dict "Name" "Auto" "Required")`, `copyfield "text"`, `msgs .`, `thememenu`, `usermenu (dict "Name" "Sub" "Logout")` (add items by defining `usermenuitems`), `appmenu .` (tool launcher grid: define `apps` with `app (dict "Href" "Icon" "Label" "On")` per tool), `pagination (dict "Page" "Total" "URL")`.
 - Funcs: `icon "name" "extra-class"`, `dict`, `ago`, `when`, `initials`, `hue`, `pages`, `add`, `assetv`.
 
 ## htmx patterns

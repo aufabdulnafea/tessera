@@ -124,6 +124,7 @@ func main() {
     <tr><td><code>msgs</code></td><td>a value with <code>.Error</code> and <code>.Flash</code></td></tr>
     <tr><td><code>thememenu</code></td><td>none</td></tr>
     <tr><td><code>usermenu</code></td><td><code>dict "Name" "Sub" "Logout"</code>; items from <code>usermenuitems</code></td></tr>
+    <tr><td><code>appmenu</code></td><td>the page data; tiles from <code>apps</code>, each an <code>app</code>: <code>dict "Href" "Icon" "Label" "On"</code></td></tr>
     <tr><td><code>pagination</code></td><td><code>dict "Page" "Total" "URL"</code></td></tr>
   </tbody>
 </table></div>
@@ -357,6 +358,9 @@ func main() {
 <h2 id="user">User menu</h2>
 <p><code>{{"{{"}}template "usermenu" (dict "Name" .User "Sub" .Email "Logout" "/logout"){{"}}"}}</code> draws the signed-in user's avatar; it opens their name, your items and a Log out button that POSTs to <code>Logout</code>. Put it in <code>navtools</code>, and add items by overriding <code>usermenuitems</code>.</p>
 {{template "example" "user-menu"}}
+<h2 id="apps">App menu</h2>
+<p><code>{{"{{"}}template "appmenu" .{{"}}"}}</code> draws a grid button that opens your tools as tiles, like Google's app launcher, so one sign-in reaches every tool. Define <code>apps</code> with one <code>{{"{{"}}template "app" (dict "Href" "/notes" "Icon" "file" "Label" "Notes" "On" true){{"}}"}}</code> per tool; <code>On</code> marks the one you're in. Put it in <code>navtools</code> beside the user menu, and render it only for signed-in users.</p>
+{{template "example" "app-menu"}}
 <p>For a menu that needs no Alpine, use <code>&lt;details class="menu"&gt;</code> with a <code>.menulist</code> inside, as the <a href="/docs/theme">theme menu</a> does.</p>
 {{end}}
 

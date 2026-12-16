@@ -74,6 +74,15 @@
   <div class="menulist" role="menu" aria-label="Account"><div class="who"><b>{{.Name}}</b>{{if .Sub}}<span class="muted">{{.Sub}}</span>{{end}}</div>{{template "usermenuitems" .}}<form method="post" action="{{or .Logout "/logout"}}"><button role="menuitem" class="danger">{{icon "logout"}}Log out</button></form></div>
 </details>{{end}}
 
+{{/* app launcher, a Google-style grid of your tools, for navtools: {{template "appmenu" .}}; define "apps" with one
+   "app" per tool: {{define "apps"}}{{template "app" (dict "Href" "/notes" "Icon" "file" "Label" "Notes" "On" true)}}{{end}} */}}
+{{define "apps"}}{{end}}
+{{define "app"}}<a href="{{.Href}}" role="menuitem"{{if .On}} aria-current="page"{{end}}><span class="ibox">{{icon .Icon}}</span>{{.Label}}</a>{{end}}
+{{define "appmenu"}}<details class="menu apps">
+  <summary class="btn ghost icon" title="Apps" aria-label="Apps">{{icon "grid"}}</summary>
+  <div class="menulist" role="menu" aria-label="Apps">{{template "apps" .}}</div>
+</details>{{end}}
+
 {{/* top of a <main class="auth"> page: theme menu in the corner, big logo and name */}}
 {{define "authbrand"}}<div class="authtools">{{template "thememenu"}}</div>
   <div class="authbrand">{{template "logo"}}<span class="brand">{{template "brandname"}}</span></div>{{end}}

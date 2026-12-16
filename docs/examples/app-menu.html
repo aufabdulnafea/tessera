@@ -1,0 +1,9 @@
+{{define "apps"}}
+  {{template "app" (dict "Href" "#" "Icon" "file" "Label" "Notes" "On" true)}}
+  {{template "app" (dict "Href" "#" "Icon" "calendar" "Label" "Calendar")}}
+  {{template "app" (dict "Href" "#" "Icon" "mail" "Label" "Mail")}}
+  {{template "app" (dict "Href" "#" "Icon" "chart" "Label" "Reports")}}
+  {{template "app" (dict "Href" "#" "Icon" "folder" "Label" "Files")}}
+  {{template "app" (dict "Href" "#" "Icon" "terminal" "Label" "Console")}}
+{{end}}
+<div class="row end">{{template "appmenu" .}}</div>
