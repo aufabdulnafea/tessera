@@ -2,14 +2,25 @@
 function setTheme(t) {
   if (t === 'system') { delete document.documentElement.dataset.theme; localStorage.removeItem('theme'); } else { document.documentElement.dataset.theme = t; localStorage.setItem('theme', t); }
   document.querySelectorAll('[data-theme-set]').forEach((b) => b.setAttribute('aria-checked', b.dataset.themeSet === t));
-  // status bar follows the chosen theme; "system" keeps each meta's own colour for its media query
+  barColor();
+}
+// the phone status bar takes the page background, which a palette may change; "system" with the default palette keeps each meta's own colour for its media query
+function barColor() {
+  const r = document.documentElement, own = !r.dataset.theme && !r.dataset.palette, bg = getComputedStyle(document.body).backgroundColor;
   document.querySelectorAll('meta[name=theme-color]').forEach((m) => {
     m.dataset.own ??= m.content;
-    m.content = t === 'system' ? m.dataset.own : t === 'dark' ? '#0e0f11' : '#f3f3f5';
+    m.content = own ? m.dataset.own : bg;
   });
+}
+// Palette: a named set of variables in CSS ([data-palette=name]); "" is the default. Kept in localStorage.
+function setPalette(p) {
+  if (p) { document.documentElement.dataset.palette = p; localStorage.setItem('palette', p); } else { delete document.documentElement.dataset.palette; localStorage.removeItem('palette'); }
+  document.querySelectorAll('[data-palette-set]').forEach((b) => b.setAttribute('aria-checked', b.dataset.paletteSet === p));
+  barColor();
 }
 document.addEventListener('DOMContentLoaded', () => {
   setTheme(document.documentElement.dataset.theme || 'system');
+  setPalette(document.documentElement.dataset.palette || '');
   document.querySelectorAll('dialog[data-open]').forEach(openDialog); // server-rendered popups, e.g. two-factor setup
 });
 
@@ -40,6 +51,8 @@ function dismiss(d) {
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-theme-set]');
   if (b) setTheme(b.dataset.themeSet);
+  const pb = e.target.closest('[data-palette-set]');
+  if (pb) setPalette(pb.dataset.paletteSet);
   document.querySelectorAll('details.menu[open]').forEach((m) => { if (b || !m.contains(e.target)) m.open = false; });
 });
 document.addEventListener('keydown', (e) => {

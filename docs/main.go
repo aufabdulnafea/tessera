@@ -43,6 +43,7 @@ var sections = []section{
 		{"introduction", "Introduction", "A component library for Go, htmx and Alpine apps. No build step, no node_modules: one Go module."},
 		{"installation", "Installation", "Add the module, mount its files and render your first page."},
 		{"theming", "Theming", "Light and dark from one set of CSS variables. Change the accent, or every colour."},
+		{"themes", "Theme builder", "Make your own palette: base and accent colours, radius, font and shadow, with contrast checks, previewed live and copied as CSS."},
 		{"templates", "Templates", "The page shell and the slots your app fills in."},
 		{"htmx", "htmx patterns", "Modals, toasts, polling and redirects, and the Go helpers that drive them."},
 		{"go", "Go API", "Everything the Go package exports."},

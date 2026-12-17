@@ -109,6 +109,7 @@ var Icons = map[string]string{
 	"thumbdown":   `<path transform="matrix(1 0 0 -1 0 24)" d="M7 10v11M15 6l-1 4h5.5a2 2 0 0 1 1.9 2.5l-2 7A2 2 0 0 1 17.5 21H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3l4-8a3 3 0 0 1 4 4z"/>`,
 	"sparkle":     `<path d="M12 4c.5 4.5 2.5 7.5 8 8-5.5.5-7.5 3.5-8 8-.5-4.5-2.5-7.5-8-8 5.5-.5 7.5-3.5 8-8z"/>`,
 	"smile":       `<circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>`,
+	"palette":     `<circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2a10 10 0 0 0 0 20 1.7 1.7 0 0 0 1.2-2.9 1.7 1.7 0 0 1 1.2-2.9H16a6 6 0 0 0 6-6C22 6 17.5 2 12 2z"/>`,
 	"contrast":    `<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z"/>`,
 	// time
 	"history":   `<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/><path d="M12 7v5l3 2"/>`,

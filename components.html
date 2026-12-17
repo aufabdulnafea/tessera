@@ -67,6 +67,15 @@
   <div class="menulist" role="menu" aria-label="Theme"><button type="button" role="menuitemradio" data-theme-set="light">{{icon "sun"}}Light{{icon "check" "tick"}}</button><button type="button" role="menuitemradio" data-theme-set="dark">{{icon "moon"}}Dark{{icon "check" "tick"}}</button><button type="button" role="menuitemradio" data-theme-set="system">{{icon "monitor"}}System{{icon "check" "tick"}}</button></div>
 </details>{{end}}
 
+{{/* colour palette picker, for navtools: {{template "palettemenu"}}. Lists the built-in palettes; to list yours,
+   define "palettes" with one "palette" per name: {{define "palettes"}}{{template "palette" "mine"}}{{end}} */}}
+{{define "palettes"}}{{template "palette" "blue"}}{{template "palette" "green"}}{{template "palette" "rose"}}{{template "palette" "orange"}}{{template "palette" "violet"}}{{end}}
+{{define "palette"}}<button type="button" role="menuitemradio" data-palette-set="{{.}}"><i class="sw"{{if .}} data-palette="{{.}}"{{end}}></i><span class="lbl">{{or . "Default"}}</span>{{icon "check" "tick"}}</button>{{end}}
+{{define "palettemenu"}}<details class="menu palette">
+  <summary class="btn ghost icon" title="Colour" aria-label="Colour">{{icon "palette"}}</summary>
+  <div class="menulist" role="menu" aria-label="Colour">{{template "palette" ""}}{{template "palettes"}}</div>
+</details>{{end}}
+
 {{/* signed-in user's menu, for navtools: (dict "Name" "jane.doe" "Sub" "optional line, e.g. an email" "Logout" "/logout"); override "usermenuitems" to add items above Log out */}}
 {{define "usermenuitems"}}{{end}}
 {{define "usermenu"}}<details class="menu user">

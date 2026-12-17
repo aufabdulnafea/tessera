@@ -39,9 +39,9 @@ var Version = func() string {
 	return strconv.FormatUint(uint64(h.Sum32()), 36)
 }()
 
-// ThemeJS runs inline in <head> so the saved theme applies before first paint; CSP allows it by hash.
+// ThemeJS runs inline in <head> so the saved theme and palette apply before first paint; CSP allows it by hash.
 // It also picks up the slide direction (and finger offset) a tab switch left in sessionStorage.
-const ThemeJS = `try{var r=document.documentElement,t=localStorage.getItem('theme');if(t==='light'||t==='dark')r.dataset.theme=t;var v=(sessionStorage.getItem('vt')||'').split(' ');sessionStorage.removeItem('vt');if(Date.now()-v[1]<5e3){r.dataset.dir=v[0];r.style.setProperty('--dx',(+v[2]||0)+'px')}}catch(e){}`
+const ThemeJS = `try{var r=document.documentElement,t=localStorage.getItem('theme');if(t==='light'||t==='dark')r.dataset.theme=t;var p=localStorage.getItem('palette');if(p)r.dataset.palette=p;var v=(sessionStorage.getItem('vt')||'').split(' ');sessionStorage.removeItem('vt');if(Date.now()-v[1]<5e3){r.dataset.dir=v[0];r.style.setProperty('--dx',(+v[2]||0)+'px')}}catch(e){}`
 
 // CSP is the Content-Security-Policy Secure sends. Extend it before serving if your app needs more
 // (e.g. img-src for external images). No inline scripts or styles: that's why Alpine is the CSP build.

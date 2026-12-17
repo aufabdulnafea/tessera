@@ -114,7 +114,7 @@ While developing locally, before the module is pushed: `go mod edit -replace git
 
 | | |
 |---|---|
-| Templates (`components.html`) | `head`, `foot` (htmx modal + toasts), `topbar` + `navlink` (bottom tab bar with swipe on phones), `thememenu`, `usermenu` (override `usermenuitems`), `appmenu` (Google-style tool launcher; override `apps` with `app` tiles), `authbrand`, `msgs`, `copyfield`, `password`, `modalhead`, `pagination`. Slots to override: `appname`, `brandname`, `logo`, `headextra`, `navlinks`, `navtools` |
+| Templates (`components.html`) | `head`, `foot` (htmx modal + toasts), `topbar` + `navlink` (bottom tab bar with swipe on phones), `thememenu`, `palettemenu` (override `palettes` with `palette "name"`), `usermenu` (override `usermenuitems`), `appmenu` (Google-style tool launcher; override `apps` with `app` tiles), `authbrand`, `msgs`, `copyfield`, `password`, `modalhead`, `pagination`. Slots to override: `appname`, `brandname`, `logo`, `headextra`, `navlinks`, `navtools` |
 | Template funcs | `icon "name" "extra-class"`, `dict`, `ago`, `when`, `initials`, `hue`, `pages`, `add`, `assetv`, `themejs` |
 | Go helpers | `Render`, `Toast(w, msg, ok, events...)`, `Unchanged` (204 for unchanged polls), `Redirect` (htmx-aware), `Secure` (CSP, headers, CSRF), `Static`, `Pages` (page numbers for pagination), `Icons` map |
 | CSS classes | layout `wrap pagehead stack row cols split span grow`; `card pad empty acard abody tile grid ibox`; `btn primary ghost danger danger-text icon sm block`; `chip pill badge tags`; `menulist dropdown confirm`; forms `check opt hint msg seg segs pw inline otp more`; lists `rows lines log steps codes list`; `avatar av-N sm avatars`; `dialog.sheet dialog.drawer modalhead modalfoot actions`; `tabs acc crumbs pages stats stat delta withside sidenav`; `msg info ok warn error`, `input.switch iconfield hint.err`, `progress skel`, `[data-tip]` tooltips, `scroll sm lg` scroll area, `prose kv kbd hr` |
@@ -130,7 +130,7 @@ htmx attributes:
 ## Rules that come with it
 
 - **The CSP blocks inline scripts and styles.** Alpine expressions in the markup are limited to the CSP build's syntax. Logic goes in `Alpine.data(...)` in your own JS, inside a script that `headextra` loads.
-- **To theme an app, override the variables in your own CSS**, for example `:root{--accent:light-dark(#0a7,#5d9)}`.
+- **To theme an app, override the variables in your own CSS**, for example `:root{--accent:light-dark(#0a7,#5d9)}`, or define a palette `[data-palette=mine]{...}` and switch to it with `data-palette-set="mine"` buttons. The docs' theme builder writes the CSS for you.
 - **Your own static files need their own cache busting.** `assetv` only covers the kit's files.
 
 ## License

@@ -78,15 +78,88 @@ func main() {
     <tr><td><code>--card</code> <code>--card-solid</code></td><td>Cards, menus and dialogs</td></tr>
     <tr><td><code>--fg</code> <code>--muted</code></td><td>Text, secondary text. Primary buttons are filled with <code>--fg</code></td></tr>
     <tr><td><code>--on-fg</code></td><td>Text on a primary button</td></tr>
-    <tr><td><code>--line</code> <code>--line2</code></td><td>Hairlines and stronger borders</td></tr>
+    <tr><td><code>--line</code> <code>--line2</code></td><td>Hairlines and stronger borders. Mixed from <code>--fg</code>, like <code>--hover</code></td></tr>
     <tr><td><code>--field</code> <code>--hover</code></td><td>Inputs, hover tint</td></tr>
     <tr><td><code>--accent</code></td><td>Focus rings, links, the logo, the active tab on phones</td></tr>
     <tr><td><code>--ok</code> <code>--warn</code> <code>--fail</code> <code>--off</code></td><td>Status colours for chips, pills, toasts and messages</td></tr>
-    <tr><td><code>--r</code> <code>--shadow</code></td><td>Card radius and shadow</td></tr>
+    <tr><td><code>--primary</code> <code>--on-primary</code></td><td>Primary button fill and its text. <code>--fg</code> by default, the accent in a palette</td></tr>
+    <tr><td><code>--font</code> <code>--mono</code></td><td>Body font, and code and numbers</td></tr>
+    <tr><td><code>--r</code> <code>--shadow</code></td><td>Card radius and shadow. Buttons, inputs and menus round a little less, following <code>--r</code></td></tr>
   </tbody>
 </table></div>
+<h2 id="palettes">Palettes</h2>
+<p>A palette is a named set of variables. The kit ships <code>blue</code>, <code>green</code>, <code>rose</code>, <code>orange</code> and <code>violet</code>; each fills primary buttons with its accent. Make your own in the <a href="/docs/themes">theme builder</a>, or by hand:</p>
+{{template "code" `[data-palette=mine]{
+  --accent:light-dark(#0b7a5c,#4fd1a5);
+  --r:8px;
+}`}}
+<p>Put <code>data-palette="mine"</code> on <code>&lt;html&gt;</code> to use it everywhere, or on any element to theme just that part. To let people choose, give buttons a <code>data-palette-set</code>: the choice is remembered per browser and applied before first paint, like light and dark. <code>data-palette-set=""</code> goes back to the default.</p>
+{{template "code" `<button class="btn" data-palette-set="mine">Mine</button>
+<button class="btn" data-palette-set="">Default</button>`}}
 <h2 id="mode">Light, dark, system</h2>
 <p>The page follows the OS until the user picks a theme in the <a href="/docs/theme">theme menu</a>. The choice sets <code>data-theme</code> on <code>&lt;html&gt;</code> before first paint, so there's no flash.</p>
+{{end}}
+
+{{define "doc/themes"}}
+<p>Start from a palette and a base colour, then tune any colour for light and dark mode, the corner radius, the font and the shadow. Everything on this site follows along; switch light and dark in the header to check both. When it looks right, copy the CSS into your stylesheet. It lists only what differs from the kit's defaults. See <a href="/docs/theming#palettes">Palettes</a> for how to switch to it.</p>
+<form class="card pad stack themer" id="themer" autocomplete="off">
+  <div class="labelrow"><b>Accent</b></div>
+  <div class="swatches">
+    <button type="button" class="btn" data-palette-set=""><i class="sw"></i>Default</button>
+    <button type="button" class="btn" data-palette-set="blue"><i class="sw" data-palette="blue"></i>Blue</button>
+    <button type="button" class="btn" data-palette-set="green"><i class="sw" data-palette="green"></i>Green</button>
+    <button type="button" class="btn" data-palette-set="rose"><i class="sw" data-palette="rose"></i>Rose</button>
+    <button type="button" class="btn" data-palette-set="orange"><i class="sw" data-palette="orange"></i>Orange</button>
+    <button type="button" class="btn" data-palette-set="violet"><i class="sw" data-palette="violet"></i>Violet</button>
+  </div>
+  <div class="labelrow"><b>Base</b></div>
+  <div class="swatches">
+    <button type="button" class="btn" data-base="zinc">Zinc</button>
+    <button type="button" class="btn" data-base="slate">Slate</button>
+    <button type="button" class="btn" data-base="stone">Stone</button>
+    <button type="button" class="btn" data-base="neutral">Neutral</button>
+    <button type="button" class="btn ghost end" data-reset>{{icon "undo"}}Reset</button>
+  </div>
+  <details class="more themer-colors"><summary>Every colour</summary>
+    <div class="table"><table><thead><tr><th>Variable</th><th>Light</th><th>Dark</th></tr></thead><tbody id="themer-rows"></tbody></table></div>
+  </details>
+  <div class="cols">
+    <label>Radius <span class="hint" data-rv></span><input type="range" name="r" min="0" max="24" step="1"></label>
+    <label>Name <input name="name" value="mine" pattern="[a-z0-9-]+" spellcheck="false"></label>
+    <label>Font <select name="font">
+      <option value="">System sans</option>
+      <option value="ui-serif,Georgia,Cambria,&quot;Times New Roman&quot;,serif">Serif</option>
+      <option value="ui-rounded,&quot;SF Pro Rounded&quot;,&quot;Nunito&quot;,system-ui,sans-serif">Rounded</option>
+      <option value="var(--mono)">Monospace</option>
+    </select></label>
+    <label>Shadow <select name="shadow">
+      <option value="">Subtle</option>
+      <option value="none">None</option>
+      <option value="0 1px 3px light-dark(rgba(16,18,27,.1),rgba(0,0,0,.4)),0 6px 16px -4px light-dark(rgba(16,18,27,.1),rgba(0,0,0,.4))">Raised</option>
+    </select></label>
+  </div>
+  <label class="check"><input type="checkbox" class="switch" role="switch" name="fill"> Fill primary buttons with the accent</label>
+  <div class="stack themer-contrast"><b>Contrast</b><div class="tags" id="themer-contrast"></div><p class="hint">WCAG asks for 4.5:1 for body text. Checked for the mode you're viewing in.</p></div>
+</form>
+<h2 id="preview">Preview</h2>
+<div class="ex-preview"><div class="card pad stack themer-preview">
+  <div class="row"><button class="btn primary">Save</button><button class="btn">Cancel</button><button class="btn ghost">{{icon "plus"}}Add</button><button class="btn danger">Delete</button></div>
+  <label>Email <input type="email" placeholder="you@example.com"><span class="hint">We never share it.</span></label>
+  <fieldset class="seg"><div class="segs three">
+    <label><input type="radio" name="tp" checked><span>Day</span></label><label><input type="radio" name="tp"><span>Week</span></label><label><input type="radio" name="tp"><span>Month</span></label>
+  </div></fieldset>
+  <label class="check"><input type="checkbox" class="switch" role="switch" checked> Email me when it fails</label>
+  <div class="tags"><span class="chip">Default</span><span class="chip ok">Online</span><span class="chip warn">Pending</span><span class="chip fail">Failed</span><span class="pill ok"><i></i>Running</span></div>
+  <p class="msg ok">Saved.</p>
+  <p class="hint">Read the <a href="/docs/theming">theming guide</a>, or run <code>go run ./docs</code>.</p>
+</div></div>
+<h2 id="css">CSS</h2>
+<div id="themecss">{{template "code" ""}}</div>
+<h2 id="menu">Let people choose</h2>
+<p><code>palettemenu</code> is a menu of palettes for the top bar, next to the theme menu. Define <code>palettes</code> to list your own.</p>
+{{template "example" "palette-menu"}}
+{{template "code" `{{define "palettes"}}{{template "palette" "mine"}}{{template "palette" "blue"}}{{end}}
+{{define "navtools"}}{{template "palettemenu"}}{{end}}`}}
 {{end}}
 
 {{define "doc/templates"}}

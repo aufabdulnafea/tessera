@@ -61,7 +61,7 @@ html{scroll-padding-top:76px}
 
 /* code blocks */
 .code{position:relative;border:1px solid var(--line);border-radius:var(--r);background:var(--code-bg)}
-.code pre{margin:0;padding:16px 52px 16px 18px;max-height:520px;overflow:auto;font:13px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre;tab-size:2;scrollbar-width:thin;overflow-wrap:normal}
+.code pre{margin:0;padding:16px 52px 16px 18px;max-height:520px;overflow:auto;font:13px/1.65 var(--mono);white-space:pre;tab-size:2;scrollbar-width:thin;overflow-wrap:normal}
 .code pre:focus-visible{outline-offset:-2px}
 .code-copy{position:absolute;top:8px;right:8px;width:32px;height:32px;display:grid;place-items:center;border:1px solid transparent;border-radius:7px;background:none;color:var(--muted);cursor:pointer}
 .code-copy:hover{color:var(--fg);background:var(--hover);border-color:var(--line)}
@@ -82,7 +82,7 @@ html{scroll-padding-top:76px}
 .icons button{margin:0;padding:16px 8px 10px;display:flex;flex-direction:column;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit;cursor:pointer}
 .icons button:hover,.icons button:focus-visible{border-color:var(--muted)}
 .icons button .ico{width:24px;height:24px}
-.icons span{font:12px ui-monospace,monospace;color:var(--muted)}
+.icons span{font:12px var(--mono);color:var(--muted)}
 .icons button[data-done] span{color:var(--fg)}
 
 /* search */
@@ -115,3 +115,11 @@ dialog.search>div{padding:0}
   .ex-preview{padding:28px 16px}
   dialog.search{margin-top:auto}
 }
+
+/* theme builder */
+.swatches{display:flex;flex-wrap:wrap;gap:8px}
+.swatches [aria-checked=true]{border-color:var(--fg)}
+.themer input[type=color]{width:56px;padding:3px;cursor:pointer}
+.themer-colors td{vertical-align:middle}
+.themer input[type=range]{padding:0;accent-color:var(--accent)}
+.themer-preview{width:100%;max-width:420px}
