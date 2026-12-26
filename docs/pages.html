@@ -275,7 +275,7 @@ func main() {
 </table></div>
 <h2 id="csp">Extending the CSP</h2>
 {{template "code" `func main() {
-	tessera.CSP += "; img-src 'self' data: https://avatars.example.com"
+	tessera.CSP = strings.Replace(tessera.CSP, "img-src 'self'", "img-src 'self' https://avatars.example.com", 1)
 	…
 }`}}
 {{end}}
@@ -308,6 +308,7 @@ func main() {
 {{template "code" `Before writing any UI, read skills/tessera/SKILL.md and follow it.`}}
 <h2 id="use">What it covers</h2>
 <ul>
+  <li>A complete small app to start from: list, add, validate, delete and test.</li>
   <li>Wiring the server: <code>Templates</code>, <code>Static</code>, <code>Secure</code>, <code>Render</code>.</li>
   <li>The CSP rules: no inline scripts or styles, Alpine only through <code>Alpine.data</code>.</li>
   <li>Modals, toasts, polling and redirects, and which helper answers each.</li>
